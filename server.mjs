@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT UNIQUE COLLATE
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);
 CREATE TABLE IF NOT EXISTS progress(uid INTEGER,subject TEXT,topic INTEGER,done INTEGER,time INTEGER,due INTEGER,level INTEGER,PRIMARY KEY(uid,subject,topic));
 CREATE TABLE IF NOT EXISTS days(uid INTEGER,day TEXT,PRIMARY KEY(uid,day));
+CREATE TABLE IF NOT EXISTS notebooks(uid INTEGER,experiment TEXT,revision INTEGER,data TEXT,PRIMARY KEY(uid,experiment));
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,uid INTEGER,kind TEXT,subject TEXT,title TEXT,start INTEGER,link TEXT,target INTEGER,quiz TEXT);
 CREATE TABLE IF NOT EXISTS scores(uid INTEGER,event INTEGER,points INTEGER,time INTEGER,PRIMARY KEY(uid,event));
 CREATE TABLE IF NOT EXISTS attempts(token TEXT PRIMARY KEY,uid INTEGER,subject TEXT,topic INTEGER,event INTEGER,quiz TEXT,expires INTEGER);
@@ -137,6 +138,20 @@ function api(p, b, req, res) {
   if (!u && p === "state") return { demo };
   check(u, "Please sign in again.");
   const uid = u.id;
+  if (p === "notebook") {
+    check(typeof b.id === "string" && /^[a-z0-9-]{1,48}$/.test(b.id));
+    const saved = one("SELECT revision,data FROM notebooks WHERE uid=? AND experiment=?",uid,b.id);
+    const revision = saved?.revision ?? 0;
+    if (!b.data) return {revision,data:saved ? JSON.parse(saved.data) : null};
+    check(b.revision===revision,"Another tab updated this notebook. Export your work, then reopen the experiment.");
+    const {hypothesis,controls,conclusion,rows}=b.data;
+    check([hypothesis,controls,conclusion].every(s=>typeof s==="string"&&s.length<=2000));
+    check(Array.isArray(rows)&&rows.length<=100&&rows.every(r=>
+      [r.x,r.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e15)&&
+      typeof r.note==="string"&&r.note.length<=240&&["Measured","Simulation","Computation"].includes(r.mode)));
+    run("INSERT OR REPLACE INTO notebooks VALUES(?,?,?,?)",uid,b.id,revision+1,JSON.stringify({hypothesis,controls,conclusion,rows}));
+    return {revision:revision+1};
+  }
   const progress = () =>
     all("SELECT * FROM progress WHERE uid=? ORDER BY time DESC", uid);
   if (p === "state") {
@@ -354,7 +369,7 @@ const assets = {
   "/font.woff2":
     "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
 };
-for (const f of ["app.js", "art.js", "course.js", "style.css"])
+for (const f of ["app.js", "art.js", "course.js", "style.css","lab.js","experiments.js","lab.css"])
   assets["/" + f] = "public/" + f;
 for (const { flag } of Object.values(courses))
   if (flag)
@@ -379,7 +394,7 @@ http
         req.setEncoding("utf8");
         for await (const chunk of req) {
           data += chunk;
-          check(data.length < 20000);
+          check(data.length < (req.url==="/api/notebook"?200000:20000));
         }
         return res.end(
           JSON.stringify(api(req.url.slice(5), JSON.parse(data), req, res)),
