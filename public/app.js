@@ -348,6 +348,7 @@ function ranks(rows) {
       .join("") || '<div class="panel">No scores yet.</div>'
   );
 }
+import { labHome, mountLab } from "./lab.js";
 function render() {
   if (!state.u) return login(auth);
   const content = () => {
@@ -358,7 +359,7 @@ function render() {
         return cards();
       case 2:
         return (
-          "<h1>Hypothesis Lab</h1><p>Predict an outcome, change a variable and record your observations in 24 virtual practicals.</p>" +
+          labHome() +
           cards()
         );
       case 3:
@@ -396,6 +397,7 @@ function render() {
       );
   });
   paint();
+  if (page === 2) mountLab(api,toast);
   if (page === 7 && $("#range")) measure(false);
 }
 function speak(text) {
