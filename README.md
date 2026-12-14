@@ -8,10 +8,18 @@ By default the server listens on the loopback interface. It creates preview.db w
 
 - Open My subjects and pick a topic. A perfect practice score earns 50 XP once. Study days use East Africa time. Reviews return at increasing intervals up to 16 days, with missed topics brought back for practice.
 - The six languages each have eight short introductory units. Turn over cards, listen where the device has a suitable voice, match pairs and build sentences in Daily conversations. Chinese includes pinyin. Latin audio may be unavailable.
-- In Hypothesis Lab, predict a trend and record at least two different slider positions. The graph connects observations from simplified mathematical models. Biology includes a schematic anatomy explorer. The activities are educational simulations.
+- [Hypothesis Lab](http://127.0.0.1:3000/#lab) includes 244 school investigation notebooks and 12 university computation exercises. See the [curriculum map](CURRICULUM.md) for grade, reader page and source links. The existing 24 science lessons and anatomy explorer remain available under My subjects.
 - Live classes lets teachers open Zoom scheduling, paste the participant join URL, set the matching local date and time and invite a single student or the school. Hosts start their scheduled meeting in Zoom. Use only participant links, never host credentials. The app does not create or synchronize Zoom meetings automatically. Changes in Zoom must be communicated separately. [Zoom invitation instructions](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063688)
 - The bell checks for new invitations every five seconds while the app is visible. Open the inbox to mark invitations read. There is no background push service.
 - Competitions run for 24 hours. Everyone gets the same six questions, with one scored submission per account. Attempts expire after one hour. Correct answers earn 10 XP each. Scores shows that event's standings. Leaderboard combines mastery and competition points per subject. These are practice competitions, not proctored exams.
+
+## Running an investigation
+
+Search by topic, filter by grade, field and method, or open a notebook from the curriculum index. Write a hypothesis and name your controls. Enter measured observations manually from a school-approved practical or teacher demonstration. Use a consistent series name for each group. A stopwatch is available in measurement mode. An experiment can store 100 trials per account. Recorded trials and edits to the planning and conclusion fields save to SQLite. Check the saved status before leaving. Use separate accounts for separate learners. Export CSV before replacing readings.
+
+For independent work, 82 science notebooks have simplified simulations and 162 have illustrative datasets. Example datasets are invented for analysis and kept outside the measurement log. Simulations display model assumptions. Computation tasks execute locally on the device. The app separates series and data sources, calculates means and sample standard deviations for repeats, and plots numeric results. Use the optional linear fit only for approximately linear data. It weights each distinct setting equally. Write the interpretation and limitations in the conclusion field.
+
+The app supports supervised laboratory work and data analysis. It cannot operate physical equipment, verify observations or substitute for the school's practical safety procedures. The notebook has no automatic grading or teacher access to private results.
 
 ## School mode
 
@@ -34,4 +42,6 @@ Before admitting real pupils, have the school review course accuracy, privacy, r
 
 - `npm test` starts an in-memory school server on port 34581. It tests account permissions, targeted invitations, all 94 lessons, competition scoring and ranking. Test answers use the included curriculum, so these checks do not independently validate academic content.
 - `npx playwright install chromium` then `node browser-test.mjs` runs browser smoke checks on port 34582. Alternatively set CHROMIUM_PATH to an installed Chromium executable. These tests use temporary in-memory data and do not contact Zoom.
+- `node lab-browser-test.mjs` opens every lab notebook against an isolated server on port 34584 and runs the default settings for all computation and simulation tasks. Set CHROMIUM_PATH as above when using a local Chromium installation.
+- `node curriculum.mjs` regenerates the mapping after curriculum edits. `node curriculum.mjs --check` checks the saved map and page bounds against the catalogue. These checks do not independently validate the scientific content.
 - The server entry point is server.mjs. Curriculum, illustrations, browser interactions and styling are under public/.

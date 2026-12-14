@@ -216,3 +216,7 @@
   padding: 8px 12px;
   min-height: 36px;
 }
+#designIndex{padding-top:0!important}
+#designIndex .design{padding:10px 15px;background:white;border:1px solid #e5ebf4;margin:7px 0;border-radius:12px}
+.design div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding:16px 0 5px}
+.design button.link{text-align:left;justify-content:flex-start;color:#315f90;font-size:13px}

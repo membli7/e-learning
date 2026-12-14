@@ -38,6 +38,13 @@ try {
   await p.waitForSelector(".trial");
   console.log(await p.locator("h1").innerText());
   await click("page:2");
+  await p.waitForSelector('#designIndex')
+  assert.equal(await p.locator('#designIndex .design').count(),15)
+  await p.click('#designIndex > summary')
+  await p.locator('#designIndex .design summary').first().click()
+  await p.locator('[data-design-id=density]').first().click()
+  assert.match(await p.innerText('.refs'),/Grade 7 Integrated Science/)
+  await p.click('#catalog')
   await p.selectOption("#grade", "Grade 10");
   await p.selectOption("#field", "Physics");
   await p.fill("#findLab", "Hooke");
@@ -56,6 +63,13 @@ try {
       document.querySelector("#statusLab").textContent.startsWith("Saved"),
     );
   }
+  await p.fill('#series','Control')
+  await p.fill('#x','1')
+  await p.fill('#y','9')
+  await p.click('#recordLab')
+  await p.waitForFunction(()=>document.querySelector('#statusLab').textContent.startsWith('Saved'))
+  assert.match(await p.innerText('#readings'),/Control · 1 trial/)
+  await p.fill('#series','')
   await p.selectOption("#mode", "Simulation");
   await p.fill("#x", "2");
   await p.click("#recordLab");
@@ -81,7 +95,7 @@ try {
   await p.click("#catalog");
   await p.click("[data-open=spring]");
   assert.equal(await p.inputValue("#controls"), "Same spring");
-  assert.equal(await p.locator("[data-remove]").count(), 4);
+  assert.equal(await p.locator("[data-remove]").count(), 5);
   await p.click("#catalog");
   await p.selectOption("#field", "Computation");
   await p.selectOption("#grade", "University");

@@ -167,7 +167,7 @@ function api(p, b, req, res) {
               (v) => Number.isFinite(v) && Math.abs(v) <= 1e15,
             ) &&
             typeof r.note === "string" &&
-            r.note.length <= 240 &&
+            r.note.length <= 240 && (r.series===undefined || (typeof r.series==="string" && r.series.length<=50)) &&
             ["Measured", "Simulation", "Computation"].includes(r.mode),
         ),
     );

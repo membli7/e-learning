@@ -31,11 +31,20 @@ const source = (r, i, pages) =>
     : `<a href="https://drive.google.com/file/d/${designs[r]}/preview" target="_blank" rel="noopener">${level(r)} ${{ P: "Physics", B: "Biology", C: "Chemistry", G: "General Science", I: "Integrated Science" }[r.slice(-1)]} · reader p. ${pages[i].split(":")[1]}${r.startsWith("12") ? " (check draft status)" : ""} ↗</a>`;
 const control = (id, values) =>
   `<select id="${id}" aria-label="${id === "mode" ? "Data source" : values[0]}">${values.map((v) => "<option>" + v + "</option>").join("")}</select>`;
+function indexByDesign(){
+ const subject={B:'Biology',C:'Chemistry',P:'Physics',I:'Integrated Science',G:'General Science'}
+ return Object.keys(designs).map(ref=>{
+ const page=e=>Number(e.pages[e.refs.indexOf(ref)].split(':')[1])
+ const items=experiments.filter(e=>e.refs.includes(ref)).sort((a,b)=>page(a)-page(b))
+ return `<details class="design"><summary>${level(ref)} · ${subject[ref.at(-1)]} (${items.length})</summary><div>${items.map(e=>`<button class="link" data-design-id="${e.id}">p. ${page(e)} · ${safe(e.title)}</button>`).join('')}</div></details>`
+ }).join('')
+}
 export function labHome() {
   return `<section id="lab"><div class="row"><h1>Hypothesis Lab</h1><span class="labcount">${experiments.length} investigations</span></div>
  <p>Plan a practical, record your own measurements or run an experiment on your device.</p>
- <div class="filters"><input type="search" id="findLab" aria-label="Search experiments" placeholder="Search experiments…">${control("field", subjects)}${control("grade", grades)}${control("kind", ["All methods", "Measurements", "Simulation", "Computation"])}</div>
+ <div class="filters"><input type="search" id="findLab" aria-label="Search experiments" placeholder="Search experiments…">${control("field", subjects)}${control("grade", grades)}${control("kind", ["All methods", "Measurements", "Practice dataset", "Simulation", "Computation"])}</div>
  <details><summary>Curriculum &amp; safety notes</summary><p>Original activities linked by topic to the <a href="https://kicd.ac.ke/cbc-materials/curriculum-designs/junior-school-designs/" target="_blank" rel="noopener">KICD Junior School</a> and <a href="https://kicd.ac.ke/cbc-materials/curriculum-designs/senior-school-designs/" target="_blank" rel="noopener">Senior School</a> designs. Reader page numbers include cover pages. Grade 12 material includes drafts. Links identify the relevant design, not an official list of compulsory experiments. University activities are inspired by MIT course topics.</p><p>Work with your teacher for physical experiments. Follow your school's approved procedure and protective equipment rules. Use supplied records or the simulation for hazardous processes. Never improvise with chemicals, live circuits, specimens or flames.</p></details>
+ <details id="designIndex"><summary>Browse by curriculum design and page</summary><p>One investigation can support several topics. Choose a reader page to open the notebook and its source link.</p>${indexByDesign()}</details>
  <div id="resultsCount" role="status"></div><div class="labgrid"></div></section>`;
 }
 export function statistics(rows) {
@@ -62,6 +71,16 @@ export function statistics(rows) {
       };
     });
 }
+export function fit(points){
+ if(points.length<2)return null
+ const x=points.reduce((s,p)=>s+p.x,0)/points.length,y=points.reduce((s,p)=>s+p.y,0)/points.length
+ const xx=points.reduce((s,p)=>s+(p.x-x)**2,0)
+ const yy=points.reduce((s,p)=>s+(p.y-y)**2,0)
+ const xy=points.reduce((s,p)=>s+(p.x-x)*(p.y-y),0)
+ const slope=xy/xx
+ if(!Number.isFinite(slope))return null
+ return {slope,intercept:y-slope*x,r2:yy>0?Math.min(1,xy**2/(xx*yy)):null}
+}
 function plot(rows, e) {
   const pts = statistics(rows);
   if (!pts.length) return "";
@@ -85,8 +104,10 @@ function plot(rows, e) {
  <text x="290" y="230" text-anchor="middle">${safe(e.x)}</text>
  ${e.category ? "" : `<polyline fill="none" stroke="#327eae" stroke-width="2" points="${coords.join(" ")}"/>`}
  ${coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#f77538"/>`).join("")}</svg>`;
+  const line=chart&&fit(pts)
   return (
     chart +
+    (line?`<details><summary>Check a straight-line fit</summary><p>Slope ${fmt(line.slope)} · Intercept ${fmt(line.intercept)} · R² ${line.r2===null?'undefined':fmt(line.r2)}</p><small>Least squares using the mean at each setting. Check the shape first. Two distinct points alone cannot establish a linear relationship.</small></details>`:'') +
     `<div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>Repeats</th><th>Mean · ${safe(e.y)}</th><th>Sample SD</th></tr></thead><tbody>${pts.map((p) => `<tr><td>${fmt(p.x)}</td><td>${p.n}</td><td>${fmt(p.y)}</td><td>${p.sd === null ? "—" : fmt(p.sd)}</td></tr>`).join("")}</tbody></table></div>`
   );
 }
@@ -110,8 +131,8 @@ function download(e, data) {
     ["Hypothesis", data.hypothesis],
     ["Controls", data.controls],
     ["Conclusion", data.conclusion],
-    ["Method", e.x, e.y, "Observation"],
-    ...data.rows.map((r) => [r.mode, r.x, r.y, r.note]),
+    ["Method", "Series", e.x, e.y, "Observation"],
+    ...data.rows.map((r) => [r.mode, r.series || "", r.x, r.y, r.note]),
   ]);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -142,6 +163,7 @@ export function mountLab(api, toast) {
         (grade === grades[0] || e.refs.some((r) => level(r) === grade)) &&
         (method === "All methods" ||
           (method === "Measurements" && e.subject !== "Computation") ||
+          (method === "Practice dataset" && e.example) ||
           (method === "Simulation" && e.run && e.subject !== "Computation") ||
           (method === "Computation" && e.subject === "Computation")) &&
         [e.title, e.x, e.y, e.method, e.subject]
@@ -161,10 +183,10 @@ export function mountLab(api, toast) {
   }
   list();
   root.onclick = async (ev) => {
-    const button = ev.target.closest("[data-open]");
+    const button = ev.target.closest("[data-open],[data-design-id]");
     if (!button) return;
     button.disabled = true;
-    const id = button.dataset.open;
+    const id = button.dataset.open || button.dataset.designId;
     try {
       const book = await api("notebook", { id });
       if (root.isConnected && button.isConnected)
@@ -189,7 +211,7 @@ export function mountLab(api, toast) {
     const methods = compute ? [modes[2]] : modes.slice(0, e.run ? 2 : 1);
     root.innerHTML = `<button class="link" id="catalog">← All experiments</button><h1>${safe(e.title)}</h1>
  <div class="refs">${e.refs.map((r, i) => source(r, i, e.pages)).join(" · ")}</div>
- <div class="labdesk"><div class="panel"><div class="eyebrow">01 · Plan</div><h3>How does ${safe(e.x.toLowerCase())} affect ${safe(e.y.toLowerCase())}?</h3>
+ <div class="labdesk"><div class="panel"><div class="eyebrow">01 · Plan</div><h3>How does ${safe(e.y)} vary with ${safe(e.x)}?</h3>
  <p>${safe(e.method)}</p>${compute ? "" : "<small>Only collect physical data under teacher supervision. For demonstrations, enter readings provided by your teacher.</small>"}
  <label>Hypothesis<textarea id="hypothesis" maxlength="2000" placeholder="I predict … because …"></textarea></label>
  <label>Controls and equipment<textarea id="controls" maxlength="2000" placeholder="What stays the same? How will you measure?"></textarea></label></div>
@@ -198,6 +220,7 @@ export function mountLab(api, toast) {
  <div class="inputs"><label>${safe(e.x)}<input type="number" step="any" id="x" required></label>
  <label id="manual">${safe(e.y)}<input type="number" step="any" id="y" required></label></div>
  <div id="watch"><output id="seconds">0.00 s</output> <button class="outline" id="timeTrial">Start timer</button> <button class="link" id="resetTimer">Reset</button></div>
+ <label>Series or group (optional)<input id="series" maxlength="50" placeholder="For example, control or shaded"></label>
  <label>Observation<input id="note" maxlength="240" placeholder="Colour, conditions or anomalies"></label>
  <button class="primary" id="recordLab"></button><p id="latest" role="status"></p><div id="instrument"></div></div></div>
  ${e.example ? `<details class="practiceSet"><summary>Try a practice dataset · illustrative values</summary><p>These are invented examples for independent study. Keep them separate from your own observations.</p><p>${safe(e.example.question)}</p><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th></tr></thead><tbody>${e.example.rows.map((r) => "<tr><td>" + r.x + "</td><td>" + r.y + "</td></tr>").join("")}</tbody></table></div><details><summary>Check the means and spread</summary>${plot(e.example.rows, e)}</details></details>` : ""}
@@ -326,11 +349,11 @@ export function mountLab(api, toast) {
     mode();
     function display() {
       $("#readings").innerHTML = data.rows.length
-        ? methods
-            .map((m) => {
-              const rows = data.rows.filter((r) => r.mode === m);
+        ? methods.flatMap(m=>[...new Set(data.rows.filter(r=>r.mode===m).map(r=>r.series||""))].map(series=>({m,series})))
+            .map(({m,series}) => {
+              const rows = data.rows.filter((r) => r.mode === m && (r.series||"")===series);
               if (!rows.length) return "";
-              return `<h3>${m} · ${rows.length} ${rows.length === 1 ? "trial" : "trials"}</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join("")}</tbody></table></div>${plot(rows, e)}`;
+              return `<h3>${m}${series?" · "+safe(series):""} · ${rows.length} ${rows.length === 1 ? "trial" : "trials"}</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join("")}</tbody></table></div>${plot(rows, e)}`;
             })
             .join("")
         : "<p>Record your first trial. Compare at least two settings and repeat each one.</p>";
@@ -361,7 +384,7 @@ export function mountLab(api, toast) {
         y = mode === modes[0] ? $("#y").valueAsNumber : e.run(x);
       if (!Number.isFinite(y) || Math.abs(y) > 1e15)
         return toast("Check your reading.");
-      data.rows.push({ mode, x, y, note: $("#note").value });
+      data.rows.push({ mode, x, y, series:$("#series").value.trim(), note: $("#note").value });
       $("#latest").textContent = e.y + " = " + fmt(y);
       $("#instrument").innerHTML =
         mode === "Simulation" ? apparatus(e.id, x, y) : "";

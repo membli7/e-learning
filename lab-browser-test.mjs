@@ -12,8 +12,8 @@ const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
 try {
   p.setDefaultTimeout(4000);
-  await p.goto("http://127.0.0.1:34584", { waitUntil: "networkidle" });
-  await p.click('[data-act="page:2"]');
+  await p.goto("http://127.0.0.1:34584/#lab", { waitUntil: "networkidle" });
+  assert.equal(await p.innerText("h1"),"Hypothesis Lab");
   await p.waitForSelector(".labcard");
   if (process.env.LAB_SCREENSHOTS)
     await p.screenshot({ path: "test-output/catalog.png" });

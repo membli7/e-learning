@@ -351,6 +351,8 @@ function ranks(rows) {
 import { labHome, mountLab } from "./lab.js";
 function render() {
   if (!state.u) return login(auth);
+  if (page === 2 && location.hash !== "#lab") history.replaceState(null, "", "#lab");
+  if (page !== 2 && location.hash === "#lab") history.replaceState(null, "", location.pathname);
   const content = () => {
     switch (page) {
       case 0:
@@ -557,7 +559,8 @@ async function submit(form) {
       studentCode: data.code,
     });
     await refresh();
-    page = 0;
+    page = location.hash === "#lab" ? 2 : 0;
+    group = page === 2 ? "Sciences" : "All";
     auth = false;
   }
   render();
@@ -604,6 +607,19 @@ guard(async () => {
     await api("demo", { uid: 1 });
     await refresh();
   }
+  if (location.hash === "#lab") {
+    page = 2;
+    group = "Sciences";
+  }
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#lab" && state.u && page !== 2) {
+      page = 2;
+      group = "Sciences";
+      contest = 0;
+      render();
+      scrollTo(0, 0);
+    }
+  });
   render();
   setInterval(async () => {
     if (!state.u || document.hidden) return;

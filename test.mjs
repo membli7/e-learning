@@ -1,5 +1,5 @@
 ﻿import { experiments, designs, university } from "./public/experiments.js";
-import { statistics } from "./public/lab.js";
+import { statistics, fit } from "./public/lab.js";
 import assert from "node:assert/strict";
 import { courses, names, questions, round } from "./public/course.js";
 process.env.DB_PATH = ":memory:";
@@ -60,6 +60,11 @@ try {
           (designs[ref] && Number(e.pages[i].split(":")[1]) > 0),
       ),
     );
+    assert(e.run || e.example, e.id);
+    if (e.example) {
+      assert(e.example.question && e.example.rows.length>=2,e.id)
+      for(const {x,y} of e.example.rows) assert(Number.isFinite(x)&&Number.isFinite(y),e.id)
+    }
     if (e.run) {
       assert(e.initial >= e.min && e.initial <= e.max, e.id);
       for (const x of [e.min, e.initial, e.max]) {
@@ -70,6 +75,8 @@ try {
   }
   for (const key of Object.keys(designs))
     assert(experiments.some((e) => e.refs.includes(key)));
+  assert.deepEqual(fit([{x:1,y:5},{x:2,y:7},{x:3,y:9}]),{slope:2,intercept:3,r2:1})
+  assert.equal(fit([{x:1,y:4},{x:1,y:9}]),null)
   const run = (id, x) => experiments.find((e) => e.id === id).run(x);
   assert.equal(run("binary", 64), 7);
   assert.equal(run("linear", 64), 64);
