@@ -1,43 +1,218 @@
-﻿#lab{margin-bottom:36px}
-#lab .labcount,#lab small{font-size:13px;font-weight:650}
-.labcount{background:#dff4ec;color:#16654d;padding:8px 13px;border-radius:24px}
-.filters{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:10px}
-#lab details{padding:15px 0;color:#455976;font-size:14px}
-#lab summary{cursor:pointer;font-weight:700}
-#resultsCount{margin:12px 0 18px;font-weight:700}
-.labgrid,.labdesk{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-.labgrid{max-height:68vh;overflow:auto;padding:1px 7px 12px 1px;grid-auto-rows:1fr}
-.labcard{border-radius:16px;display:flex;flex-direction:column;align-items:start;justify-content:start;padding:20px;text-align:left;background:white;border:1px solid #e2e8f2;--tab:#6e53be}
-.labcard.Biology{--tab:#31793d}
-.labcard.Chemistry{--tab:#147a79}
-.labcard.Computation{--tab:#a5521e}
-.labcard:hover{border-color:var(--tab);filter:none}
-.labcard small,.labcard b{color:var(--tab)}
-.labcard strong{font-size:18px;letter-spacing:-.5px}
-.labcard span{font-weight:500;font-size:14px;color:#52617b}
-.labcard b{margin-top:auto;padding-top:12px;font-size:13px}
-#lab h1{margin:16px 0}
-#lab .refs{font-size:14px;margin-bottom:20px}
-.refs a,#lab details a{color:#265b9a;text-decoration:underline}
-#lab .panel{margin-bottom:15px;min-width:0}
-#lab label{margin:16px 0;line-height:1.5}
-#lab [hidden]{display:none}
-#lab textarea{font:inherit;min-height:88px;padding:10px;border:1px solid #d7dfe9;border-radius:10px;resize:vertical;width:100%;color:inherit}
-#lab p{font-size:14px}
-#lab .graph{width:100%;max-width:760px;height:auto;display:block;margin:25px auto;font-size:12px;fill:#435877}
-.tablewrap{overflow:auto;margin:15px 0}
-#lab table{border-collapse:collapse;text-align:left;width:100%;font-size:14px}
-#lab th,#lab td{padding:11px;border-bottom:1px solid #dde6f0;min-width:84px}
-#lab th{background:#f1f6fc}
-#latest{font-weight:750;color:#176451}
-#lab input,#lab select{width:100%}
-@media(max-width:1020px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:550px){.filters input,.filters select{font-size:13px;padding:10px 5px}.labgrid{max-height:none;padding-right:0}.labcard{padding:16px}}
-#instrument svg{width:100%;height:auto;max-height:180px;display:block;border-radius:14px;background:#f0f6fc}
-#instrument{text-align:center}
-@media(prefers-reduced-motion:reduce){#instrument svg:has(animateTransform){display:none}}
-.practiceSet{background:#e7f3ff;border-radius:15px;margin:0 0 18px;padding:18px!important}
-.practiceSet table{background:white}
-#watch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#seconds{font-size:18px;font-variant-numeric:tabular-nums}
-#watch .outline{font-size:13px;padding:8px 12px;min-height:36px}
+﻿#lab {
+  margin-bottom: 36px;
+}
+#lab .labcount,
+#lab small {
+  font-size: 13px;
+  font-weight: 650;
+}
+.labcount {
+  background: #dff4ec;
+  color: #16654d;
+  padding: 8px 13px;
+  border-radius: 24px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 10px;
+}
+#lab details {
+  padding: 15px 0;
+  color: #455976;
+  font-size: 14px;
+}
+#lab summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#resultsCount {
+  margin: 12px 0 18px;
+  font-weight: 700;
+}
+.labgrid,
+.labdesk {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.labgrid {
+  max-height: 68vh;
+  overflow: auto;
+  padding: 1px 7px 12px 1px;
+  grid-auto-rows: 1fr;
+}
+.labcard {
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+  padding: 20px;
+  text-align: left;
+  background: white;
+  border: 1px solid #e2e8f2;
+  --tab: #6e53be;
+}
+.labcard.Biology {
+  --tab: #31793d;
+}
+.labcard.Chemistry {
+  --tab: #147a79;
+}
+.labcard.Computation {
+  --tab: #a5521e;
+}
+.labcard:hover {
+  border-color: var(--tab);
+  filter: none;
+}
+.labcard small,
+.labcard b {
+  color: var(--tab);
+}
+.labcard strong {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.labcard span {
+  font-weight: 500;
+  font-size: 14px;
+  color: #52617b;
+}
+.labcard b {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 13px;
+}
+#lab h1 {
+  margin: 16px 0;
+}
+#lab .refs {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.refs a,
+#lab details a {
+  color: #265b9a;
+  text-decoration: underline;
+}
+#lab .panel {
+  margin-bottom: 15px;
+  min-width: 0;
+}
+#lab label {
+  margin: 16px 0;
+  line-height: 1.5;
+}
+#lab [hidden] {
+  display: none;
+}
+#lab textarea {
+  font: inherit;
+  min-height: 88px;
+  padding: 10px;
+  border: 1px solid #d7dfe9;
+  border-radius: 10px;
+  resize: vertical;
+  width: 100%;
+  color: inherit;
+}
+#lab p {
+  font-size: 14px;
+}
+#lab .graph {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  display: block;
+  margin: 25px auto;
+  font-size: 12px;
+  fill: #435877;
+}
+.tablewrap {
+  overflow: auto;
+  margin: 15px 0;
+}
+#lab table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+}
+#lab th,
+#lab td {
+  padding: 11px;
+  border-bottom: 1px solid #dde6f0;
+  min-width: 84px;
+}
+#lab th {
+  background: #f1f6fc;
+}
+#latest {
+  font-weight: 750;
+  color: #176451;
+}
+#lab input,
+#lab select {
+  width: 100%;
+}
+@media (max-width: 1020px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .filters input,
+  .filters select {
+    font-size: 13px;
+    padding: 10px 5px;
+  }
+  .labgrid {
+    max-height: none;
+    padding-right: 0;
+  }
+  .labcard {
+    padding: 16px;
+  }
+}
+#instrument svg {
+  width: 100%;
+  height: auto;
+  max-height: 180px;
+  display: block;
+  border-radius: 14px;
+  background: #f0f6fc;
+}
+#instrument {
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  #instrument svg:has(animateTransform) {
+    display: none;
+  }
+}
+.practiceSet {
+  background: #e7f3ff;
+  border-radius: 15px;
+  margin: 0 0 18px;
+  padding: 18px !important;
+}
+.practiceSet table {
+  background: white;
+}
+#watch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#seconds {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+#watch .outline {
+  font-size: 13px;
+  padding: 8px 12px;
+  min-height: 36px;
+}

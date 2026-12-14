@@ -1,75 +1,301 @@
-﻿export const designs={"7I": "1jbicj1qkLFEV_ZXwO8Kmlw7KzGhZD2ri", "8I": "1RpqZRmeMywbc1Tya0_x-tNJBs75Gy0-v", "9I": "18QAC1qZzTWQv4vso-y1c5qaY9YxeSaUp", "10B": "146apd-v5RRjkag1oqn214pPStKsSIanK", "10C": "1R293rOfFoxio7GqwY-mVAolmLDnnHnQ2", "10G": "18-lTCJ258Gno5vyBKnwXV7gd00CxPZtW", "10P": "1vBYR4lx-zLtdjAe3n9FCJv7D0wiLhAGc", "11B": "1JqMHCxYA2nCucmO7YEDKawQ7xr_ub1Cc", "11C": "1Xp7ws5c4_FEE84KdHw9YFEuaz1S_8xaz", "11G": "1vWVsPhCo-L0RIDc8IQek9f8TNXqc8XgU", "11P": "1RVLrkaBcX1ZgbSjJ3d21CaCW1A84ZDSQ", "12B": "1YNHD3E0kZ55o_B2HBtcWQPKttHBA6-W1", "12C": "1GcLr251w5DqDlHQXTtdFy3HPdS6jWf1q", "12G": "1sZigVO4-SD6cxio9wXcbAkPuL5u14GG0", "12P": "19s1ooB6CzN5RB9hAz85T0HemYdCx3sf9"}
-export const university={
- A:"https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/",
- N:"https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/",
- S:"https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016/"
+﻿export const designs = {
+  "7I": "1jbicj1qkLFEV_ZXwO8Kmlw7KzGhZD2ri",
+  "8I": "1RpqZRmeMywbc1Tya0_x-tNJBs75Gy0-v",
+  "9I": "18QAC1qZzTWQv4vso-y1c5qaY9YxeSaUp",
+  "10B": "146apd-v5RRjkag1oqn214pPStKsSIanK",
+  "10C": "1R293rOfFoxio7GqwY-mVAolmLDnnHnQ2",
+  "10G": "18-lTCJ258Gno5vyBKnwXV7gd00CxPZtW",
+  "10P": "1vBYR4lx-zLtdjAe3n9FCJv7D0wiLhAGc",
+  "11B": "1JqMHCxYA2nCucmO7YEDKawQ7xr_ub1Cc",
+  "11C": "1Xp7ws5c4_FEE84KdHw9YFEuaz1S_8xaz",
+  "11G": "1vWVsPhCo-L0RIDc8IQek9f8TNXqc8XgU",
+  "11P": "1RVLrkaBcX1ZgbSjJ3d21CaCW1A84ZDSQ",
+  "12B": "1YNHD3E0kZ55o_B2HBtcWQPKttHBA6-W1",
+  "12C": "1GcLr251w5DqDlHQXTtdFy3HPdS6jWf1q",
+  "12G": "1sZigVO4-SD6cxio9wXcbAkPuL5u14GG0",
+  "12P": "19s1ooB6CzN5RB9hAz85T0HemYdCx3sf9",
+};
+export const university = {
+  A: "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/",
+  N: "https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/",
+  S: "https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016/",
+};
+export const experiments = [];
+function computation(id, ref, title, x, y, method, min, max, initial, run) {
+  experiments.push({
+    id,
+    refs: [ref],
+    subject: "Computation",
+    title,
+    x,
+    y,
+    method,
+    min,
+    max,
+    initial,
+    run,
+    model: method,
+  });
 }
-export const experiments=[]
-function computation(id,ref,title,x,y,method,min,max,initial,run){
- experiments.push({id,refs:[ref],subject:"Computation",title,x,y,method,min,max,initial,run,model:method})
-}
-const size='Array length'
-computation('binary','A','Binary search',size,'Comparisons','Search the sorted integers 0 through n − 1 for n. Halve the remaining interval after each comparison. Double n repeatedly and compare the cost with linear search.',1,1000000,64,n=>{
- let lo=0,hi=n-1,count=0
- while(lo<=hi){const mid=Math.floor((lo+hi)/2);count++;if(mid<n)lo=mid+1;else hi=mid-1}
- return count
-})
-computation('linear','A','Linear search',size,'Comparisons','Scan the sorted integers 0 through n − 1 for n. Try lengths 16, 32, 64 and 128. What fraction of the array must be searched?',1,1000000,64,n=>{
- let count=0
- for(let i=0;i<n;i++){count++;if(i===n)break}
- return count
-})
-computation('insertion','A','Insertion sort',size,'Key comparisons','Insert each key into the sorted prefix of a descending array. Double its length. Test whether the cost grows like n² by comparing count divided by n².',2,4000,100,n=>{
- const a=Array.from({length:n},(_,i)=>n-i)
- let c=0
- for(let i=1;i<n;i++){let j=i,v=a[i];while(j>0){c++;if(a[j-1]<=v)break;a[j]=a[j-1];j--}a[j]=v}
- return c
-})
-computation('merge','A','Merge sort',size,'Key comparisons','Recursively split a descending list and merge sorted halves. Use powers of two. Compare against insertion sort on the same input.',2,32768,128,n=>{
- let count=0
- function sort(a){
- if(a.length<2)return a
- const m=a.length>>1,l=sort(a.slice(0,m)),r=sort(a.slice(m)),out=[]
- let i=0,j=0
- while(i<l.length&&j<r.length){count++;out.push(l[i]<r[j]?l[i++]:r[j++])}
- return out.concat(l.slice(i),r.slice(j))
- }
- sort(Array.from({length:n},(_,i)=>n-i));return count
-})
-computation('pi','S','Monte Carlo estimate of π','Random points','Estimated π','Sample uniform points in a unit square. Multiply the fraction inside a quarter circle of radius one by four. Repeat each size five times and compare the spread.',10,1000000,1000,n=>{
- let hits=0;for(let i=0;i<n;i++)if(Math.random()**2+Math.random()**2<=1)hits++
- return 4*hits/n
-})
-computation('walk','S','Random walk','Steps per walk','RMS displacement','Start 200 walkers at zero. Each step moves left or right with equal probability. Compare root mean square distance with √n across repeats.',1,10000,100,n=>{
- let s=0;for(let i=0;i<200;i++){let d=0;for(let j=0;j<n;j++)d+=Math.random()<.5?-1:1;s+=d*d}return Math.sqrt(s/200)
-})
-computation('trap','N','Numerical integration','Subintervals','Absolute error','Approximate the integral of x² from 0 to 1 by trapezoids of equal width. Compare with 1/3. Does doubling n reduce the error by a factor of four?',1,100000,10,n=>{
- let s=.5;for(let i=1;i<n;i++)s+=(i/n)**2;return Math.abs(s/n-1/3)
-})
-computation('euler','N','Euler integration','Time steps','Absolute error','For y′ = y, y(0) = 1, step to t = 1 with y ← y + y/n. Compare against e. How does the error change as the step size falls?',1,100000,20,n=>{
- let y=1;for(let i=0;i<n;i++)y+=y/n;return Math.abs(y-Math.E)
-})
-computation('newton','N','Newton iteration','Iterations','Absolute error','Start at x = 10 and solve x² = 2 by replacing x with (x + 2/x)/2. Compare with √2. Locate the floating-point precision limit.',1,16,3,n=>{
- let x=10;for(let i=0;i<n;i++)x=(x+2/x)/2;return Math.abs(x-Math.SQRT2)
-})
-computation('roundoff','N','Floating-point cancellation','Exponent k','Absolute error','Approximate the slope of sin(x) at x = 1 by forward differences with h = 10⁻ᵏ. Compare with cos(1). Explain why the smallest h may give a poor answer.',1,18,4,k=>{
- const h=10**-k;return Math.abs((Math.sin(1+h)-Math.sin(1))/h-Math.cos(1))
-})
-computation('jacobi','N','Jacobi linear solver','Iterations','Maximum residual','Solve 4x + y = 9 and x + 3y = 8 from (0, 0). Update both unknowns from the previous pair. Track the largest absolute equation mismatch.',1,32,2,n=>{
- let x=0,y=0;for(let i=0;i<n;i++) [x,y]=[(9-y)/4,(8-x)/3];return Math.max(Math.abs(4*x+y-9),Math.abs(x+3*y-8))
-})
-computation('bisection','N','Bisection search','Iterations','Absolute error','Bracket √2 between 1 and 2. Keep the half containing the root. Compare the midpoint with √2 after each iteration and contrast with Newton iteration.',1,52,6,n=>{
- let a=1,b=2;for(let i=0;i<n;i++){let m=(a+b)/2;if(m*m>2)b=m;else a=m}return Math.abs((a+b)/2-Math.SQRT2)
-})
+const size = "Array length";
+computation(
+  "binary",
+  "A",
+  "Binary search",
+  size,
+  "Comparisons",
+  "Search the sorted integers 0 through n − 1 for n. Halve the remaining interval after each comparison. Double n repeatedly and compare the cost with linear search.",
+  1,
+  1000000,
+  64,
+  (n) => {
+    let lo = 0,
+      hi = n - 1,
+      count = 0;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      count++;
+      if (mid < n) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return count;
+  },
+);
+computation(
+  "linear",
+  "A",
+  "Linear search",
+  size,
+  "Comparisons",
+  "Scan the sorted integers 0 through n − 1 for n. Try lengths 16, 32, 64 and 128. What fraction of the array must be searched?",
+  1,
+  1000000,
+  64,
+  (n) => {
+    let count = 0;
+    for (let i = 0; i < n; i++) {
+      count++;
+      if (i === n) break;
+    }
+    return count;
+  },
+);
+computation(
+  "insertion",
+  "A",
+  "Insertion sort",
+  size,
+  "Key comparisons",
+  "Insert each key into the sorted prefix of a descending array. Double its length. Test whether the cost grows like n² by comparing count divided by n².",
+  2,
+  4000,
+  100,
+  (n) => {
+    const a = Array.from({ length: n }, (_, i) => n - i);
+    let c = 0;
+    for (let i = 1; i < n; i++) {
+      let j = i,
+        v = a[i];
+      while (j > 0) {
+        c++;
+        if (a[j - 1] <= v) break;
+        a[j] = a[j - 1];
+        j--;
+      }
+      a[j] = v;
+    }
+    return c;
+  },
+);
+computation(
+  "merge",
+  "A",
+  "Merge sort",
+  size,
+  "Key comparisons",
+  "Recursively split a descending list and merge sorted halves. Use powers of two. Compare against insertion sort on the same input.",
+  2,
+  32768,
+  128,
+  (n) => {
+    let count = 0;
+    function sort(a) {
+      if (a.length < 2) return a;
+      const m = a.length >> 1,
+        l = sort(a.slice(0, m)),
+        r = sort(a.slice(m)),
+        out = [];
+      let i = 0,
+        j = 0;
+      while (i < l.length && j < r.length) {
+        count++;
+        out.push(l[i] < r[j] ? l[i++] : r[j++]);
+      }
+      return out.concat(l.slice(i), r.slice(j));
+    }
+    sort(Array.from({ length: n }, (_, i) => n - i));
+    return count;
+  },
+);
+computation(
+  "pi",
+  "S",
+  "Monte Carlo estimate of π",
+  "Random points",
+  "Estimated π",
+  "Sample uniform points in a unit square. Multiply the fraction inside a quarter circle of radius one by four. Repeat each size five times and compare the spread.",
+  10,
+  1000000,
+  1000,
+  (n) => {
+    let hits = 0;
+    for (let i = 0; i < n; i++)
+      if (Math.random() ** 2 + Math.random() ** 2 <= 1) hits++;
+    return (4 * hits) / n;
+  },
+);
+computation(
+  "walk",
+  "S",
+  "Random walk",
+  "Steps per walk",
+  "RMS displacement",
+  "Start 200 walkers at zero. Each step moves left or right with equal probability. Compare root mean square distance with √n across repeats.",
+  1,
+  10000,
+  100,
+  (n) => {
+    let s = 0;
+    for (let i = 0; i < 200; i++) {
+      let d = 0;
+      for (let j = 0; j < n; j++) d += Math.random() < 0.5 ? -1 : 1;
+      s += d * d;
+    }
+    return Math.sqrt(s / 200);
+  },
+);
+computation(
+  "trap",
+  "N",
+  "Numerical integration",
+  "Subintervals",
+  "Absolute error",
+  "Approximate the integral of x² from 0 to 1 by trapezoids of equal width. Compare with 1/3. Does doubling n reduce the error by a factor of four?",
+  1,
+  100000,
+  10,
+  (n) => {
+    let s = 0.5;
+    for (let i = 1; i < n; i++) s += (i / n) ** 2;
+    return Math.abs(s / n - 1 / 3);
+  },
+);
+computation(
+  "euler",
+  "N",
+  "Euler integration",
+  "Time steps",
+  "Absolute error",
+  "For y′ = y, y(0) = 1, step to t = 1 with y ← y + y/n. Compare against e. How does the error change as the step size falls?",
+  1,
+  100000,
+  20,
+  (n) => {
+    let y = 1;
+    for (let i = 0; i < n; i++) y += y / n;
+    return Math.abs(y - Math.E);
+  },
+);
+computation(
+  "newton",
+  "N",
+  "Newton iteration",
+  "Iterations",
+  "Absolute error",
+  "Start at x = 10 and solve x² = 2 by replacing x with (x + 2/x)/2. Compare with √2. Locate the floating-point precision limit.",
+  1,
+  16,
+  3,
+  (n) => {
+    let x = 10;
+    for (let i = 0; i < n; i++) x = (x + 2 / x) / 2;
+    return Math.abs(x - Math.SQRT2);
+  },
+);
+computation(
+  "roundoff",
+  "N",
+  "Floating-point cancellation",
+  "Exponent k",
+  "Absolute error",
+  "Approximate the slope of sin(x) at x = 1 by forward differences with h = 10⁻ᵏ. Compare with cos(1). Explain why the smallest h may give a poor answer.",
+  1,
+  18,
+  4,
+  (k) => {
+    const h = 10 ** -k;
+    return Math.abs((Math.sin(1 + h) - Math.sin(1)) / h - Math.cos(1));
+  },
+);
+computation(
+  "jacobi",
+  "N",
+  "Jacobi linear solver",
+  "Iterations",
+  "Maximum residual",
+  "Solve 4x + y = 9 and x + 3y = 8 from (0, 0). Update both unknowns from the previous pair. Track the largest absolute equation mismatch.",
+  1,
+  32,
+  2,
+  (n) => {
+    let x = 0,
+      y = 0;
+    for (let i = 0; i < n; i++) [x, y] = [(9 - y) / 4, (8 - x) / 3];
+    return Math.max(Math.abs(4 * x + y - 9), Math.abs(x + 3 * y - 8));
+  },
+);
+computation(
+  "bisection",
+  "N",
+  "Bisection search",
+  "Iterations",
+  "Absolute error",
+  "Bracket √2 between 1 and 2. Keep the half containing the root. Compare the midpoint with √2 after each iteration and contrast with Newton iteration.",
+  1,
+  52,
+  6,
+  (n) => {
+    let a = 1,
+      b = 2;
+    for (let i = 0; i < n; i++) {
+      let m = (a + b) / 2;
+      if (m * m > 2) b = m;
+      else a = m;
+    }
+    return Math.abs((a + b) / 2 - Math.SQRT2);
+  },
+);
 
-function field(subject,lines){
- for(const line of lines.trim().split('\n')){
- const [id,links,title,x,y,method]=line.trim().split('|')
- const pages=links.split(' ')
- experiments.push({id,subject,refs:pages.map(p=>p.split(':')[0]),pages,title,x,y,method,category:x.includes('code')})
- }
+function field(subject, lines) {
+  for (const line of lines.trim().split("\n")) {
+    const [id, links, title, x, y, method] = line.trim().split("|");
+    const pages = links.split(" ");
+    experiments.push({
+      id,
+      subject,
+      refs: pages.map((p) => p.split(":")[0]),
+      pages,
+      title,
+      x,
+      y,
+      method,
+      category: x.includes("code"),
+    });
+  }
 }
-field('Biology',`
+field(
+  "Biology",
+  `
 cells|8I:21 10B:20 10G:17|Plant and animal cells|Slide code|Cells with a visible wall (%)|Use labelled prepared slides at the same magnification. Code plant as 1 and animal as 2. Count visible walls in ten complete cells per field. Repeat across fields. Note other structures.
 scale|8I:22 10B:20|Microscope magnification|Total magnification (×)|Field diameter (mm)|View a transparent millimetre grid. Multiply the eyepiece and objective powers. Count divisions spanning the centre at each power. Compare the products of diameter and power.
 cellsize|10B:20|Estimating cell size|Cells across field|Estimated width (µm)|Use calibrated micrographs from the same sample. Divide the field width in micrometres by the number of cells spanning it. Note the orientation and partial cells.
@@ -96,8 +322,11 @@ circulation|10B:37 11G:12|Circulation through the heart|Beat rate (per min)|Flow
 breathing|10B:41 11G:15|Model lung ventilation|Diaphragm travel (cm)|Balloon width (cm)|Use a teacher-assembled lung model. Move the flexible base down in measured steps. Record inflation at eye level and explain the pressure change. Keep connections sealed.
 rq|10B:40|Respiratory quotient|Oxygen uptake (mL)|CO₂ released (mL)|Use paired gas-exchange readings over the same time interval from a supplied dataset. Divide carbon dioxide output by oxygen input for each trial and compare food types.
 germination|10G:25 11B:29|Seed germination|Days observed|Germination (%)|Count visible radicles in dated photographs of matched seed trays. Divide by the original seed count and multiply by 100. Compare water availability using separate series.
-`)
-field('Chemistry',`
+`,
+);
+field(
+  "Chemistry",
+  `
 particles|8I:13 10G:32 9I:13|Atom and molecule models|Molecule count|Total atoms|Use coloured counters to model identical water molecules. Vary the number of molecules. Count each colour separately, then sum and explain the fixed ratio.
 phase|8I:15|Physical change in ice|Elapsed time (min)|Temperature (°C)|Follow an ice and water mixture warming at room temperature. Keep the sensor away from the container wall. Record visible ice and identify any temperature plateau.
 change|8I:15|Reversible changes|Sample code|Recovered mass (g)|Compare equal masses of salt and sand in separate water samples. Observe settling and recover solids through teacher-approved separation and air drying. Note evidence for physical change.
@@ -109,9 +338,12 @@ hardness|9I:17|Water hardness and softening|Water sample code|Soap drops|Compare
 bond|10G:37 10C:24|Bonding and physical properties|Substance code|Conductivity (µS/cm)|Compare conductivity meter readings for distilled water, sugar solution and salt solution. Use the same temperature and comparable concentrations. Interpret using mobile ions.
 indicator|10G:40 10C:33|Acids, bases and indicators|Sample code|pH|Compare pH strips for water, diluted food vinegar and baking soda solution in separate cups. Use equal volumes and a common colour chart. Record indicator colour. Keep samples separate.
 rate|10G:43 11C:21|Surface area and reaction time|Number of tablet pieces|Time until fizzing stops (s)|Compare identical effervescent tablets supplied whole or divided by a teacher in open cups of water. Keep total mass, temperature and volume equal. Use a common endpoint. Do not ingest.
-`)
+`,
+);
 
-field('Physics',`
+field(
+  "Physics",
+  `
 density|7I:17|Density by displacement|Volume displaced (mL)|Mass (g)|Weigh different solid samples of one material. Read water level before and after full immersion in a measuring cylinder, avoiding trapped bubbles. Plot mass against displaced volume. Estimate density from the slope.
 length|7I:17|Length and measurement error|Sheet count|Stack thickness (mm)|Measure several stacks of identical paper with a ruler. Start from a clear graduation. Divide thickness by count and compare repeatability for small and large stacks.
 volume|7I:17|Calibration of a measuring cup|Indicated volume (mL)|Water mass (g)|Tare a balance with a dry cup. Add room-temperature water to each mark and weigh it. Read the meniscus at eye level. Compare grams with nominal millilitres.
@@ -152,8 +384,11 @@ orbit|10P:59 12P:46|Planetary motion|Orbital radius (AU)|Period (years)|Use publ
 motion|10G:49 11P:14|Linear motion|Elapsed time (s)|Displacement (m)|Track a cart moving along a taped line using timestamped video. Mark positions at regular intervals. Compare adjacent slopes to distinguish acceleration from uniform motion.
 gravity|10G:49 11P:15|Free fall|Time (s)|Distance fallen (m)|Use slow-motion footage of a soft ball released from rest beside a scale. Calculate time from frame count. Compare displacement with time squared.
 induction|10G:54 12P:34|Electromagnetic induction|Magnet speed (cm/s)|Peak induced voltage (mV)|Move a classroom magnet relative to a coil connected only to a sensitive meter. Record peak readings for different speeds. Reverse direction and note polarity.
-`)
-field('Chemistry',`
+`,
+);
+field(
+  "Chemistry",
+  `
 saltwater|7I:20|Separating salt and water|Starting volume (mL)|Dry salt recovered (g)|Allow equal-concentration salt water samples to evaporate in weighed dishes at room temperature. Reweigh at constant mass and subtract dish mass.
 filter|7I:20|Filtration of mixtures|Sand added (g)|Dry residue (g)|Mix clean sand with salt water. Filter through weighed paper, rinse the residue with water and air dry. Compare recovered sand with initial mass. Note dissolved material in filtrate.
 chromatography|7I:20|Paper chromatography|Water front (cm)|Colour band travel (cm)|Use washable marker on paper above a shallow water line. Mark the solvent front at intervals. Measure one colour from the origin and find its travel ratio.
@@ -166,8 +401,11 @@ displace|10C:28|Displacement evidence|Element code|Successful displacements|Inte
 strength|10C:33|Acid strength and conductivity|Concentration (mol/L)|Conductivity (mS/cm)|Read matched instrument data for strong and weak acids. Compare readings at equal concentration and temperature. Use separate source series and note the measured pH.
 crystal|10C:35 11C:16|Crystallisation of salts|Time (days)|Crystal length (mm)|Observe teacher-prepared table salt crystals through a container. Track the same crystal against a scale at the same time daily. Note changes in solution level.
 moisture|10C:36|Salts exposed to air|Exposure time (h)|Mass change (g)|Use teacher records of salts in the same humidity. Subtract starting masses and note any changes of appearance. Distinguish moisture uptake from water loss.
-`)
-field('Biology',`
+`,
+);
+field(
+  "Biology",
+  `
 kidney|7I:27 11B:45|Kidney filtration model|Bead diameter (mm)|Fraction retained (%)|Model size selection with a sieve and paper beads of known size. Count retained beads from equal batches. Explain which features of a nephron the model omits.
 key|11B:19|Dichotomous keys|Key version code|Correct identifications (%)|Build paired yes or no decisions for leaf photographs. Have a classmate classify the same shuffled set with each key. Compare results against the supplied identifications.
 quadrat|11B:16 12G:12|Population density by quadrat|Plot code|Plants per m²|Place a one square metre frame at randomly chosen locations in two approved areas. Count one plant type using a consistent boundary rule. Repeat without removing plants.
@@ -177,9 +415,12 @@ fruit|11B:27|Fruit placentation|Fruit code|Seed chambers|Observe prepared fruit 
 growth|11B:30 10G:25|Plant growth curve|Time (days)|Plant height (cm)|Measure marked classroom plants from soil level to the shoot tip at a fixed time. Compare growth increments with images of seed development. Note leaf number.
 metamorphosis|11B:41|Insect life cycles|Day|Body length (mm)|Measure calibrated images from a supplied life history. Record developmental stages. Compare complete and incomplete metamorphosis using observations.
 homeostasis|11B:43|Cooling by evaporation|Time (min)|Temperature difference (°C)|Compare damp and dry coverings on identical classroom thermometers in the same airflow. Subtract the wet reading from the dry reading. Discuss limitations as a model of sweating.
-`)
+`,
+);
 
-field('Physics',`
+field(
+  "Physics",
+  `
 flow|11P:12|Continuity of flow|Tube area (cm²)|Mean speed (cm/s)|Use a classroom flow animation or a measured flow table. Divide the volume delivered per second by the cross-section at each location. Test whether area times speed stays constant.
 bernoulli|11P:12|Bernoulli pressure change|Speed (m/s)|Pressure drop (Pa)|Read a horizontal water-flow demonstration at the wide and narrow sections. Compare the pressure drop from a nearly stationary reservoir with the square of the local speed. Note flow losses.
 trajectory|11P:17 12G:49|Projectile motion from video|Time (s)|Vertical position (m)|Use a scaled video of a basketball pass. Read successive heights from the release point. Record horizontal position in notes. Compare changes of horizontal and vertical speed.
@@ -218,8 +459,11 @@ powerbill|12P:38 12G:47|Household energy audit|Hours used|Energy (kWh)|Read a 60
 transistor|12P:41|Transistor current gain|Base current (µA)|Collector current (mA)|Study a supplied characteristic table at fixed collector voltage. Compare collector and base currents in common units. Identify where proportional gain fails.
 satellite|12P:46|Satellite image comparison|Year|Vegetated area (%)|Use dated satellite images of the same region at matching scale and season. Overlay an equal-area grid and count vegetated squares. Note cloud cover.
 wind|11P:41|Wind and local temperature|Surface temperature difference (°C)|Wind speed (m/s)|Match daytime land and water temperature records with wind speed at the same site. Note direction and weather. Explain why association alone cannot establish the cause.
-`)
-field('Chemistry',`
+`,
+);
+field(
+  "Chemistry",
+  `
 mole|11C:11 11G:30|Standard solutions|Solute mass (g)|Concentration (mol/L)|Use teacher-recorded masses for table salt solutions with final volume 250 mL. Divide each mass by 58.44 g/mol and the volume in litres. Compare relative measurement errors.
 empirical|11C:11 11G:30|Empirical formula|Element A mass (g)|Element B mass (g)|Use composition data for several portions of the same compound. Divide each mass by its relative atomic mass. Reduce mole ratios to small integers and justify the formula.
 titration|11C:12 11G:31|Acid–base titration|Acid aliquot (mL)|Base titre (mL)|Use supervised burette records for a 1 to 1 reaction. Subtract the initial reading from the final reading. Repeat each aliquot and compare concordant titres. For the model use 0.08 M acid and 0.10 M base.
@@ -247,8 +491,11 @@ alcohol|12C:29 12G:31|Alkanol series|Carbon count|Boiling point (°C)|Construct 
 ester|12C:31 12G:33|Alkanoic acids and esters|Reactant amount (mol)|Ester recovered (mol)|Use molecular models to account for atoms in ester formation. Compare supplied yield data against the one-to-one upper bound. Use recorded evidence only.
 detergent|12C:33 12G:34|Soaps and detergents|Water hardness (mg/L)|Foam height (mm)|Compare supplied soap and detergent trials at matched concentration and agitation. Read foam height after a fixed interval. Note deposits. Discuss why foam alone cannot measure cleaning.
 polymer|12C:35 12G:36|Polymer properties|Load (g)|Extension (mm)|Compare teacher-provided equal-size strips of different polymers with small approved loads. Measure stretch without breaking. Use repeat units to model the differences.
-`)
-field('Biology',`
+`,
+);
+field(
+  "Biology",
+  `
 membrane|8I:23|Selective membrane model|Time (min)|Mass change (g)|Read a teacher demonstration of a filled dialysis bag immersed in water. Compare mass changes of the model and a water-only control. Explain the effect of a partially permeable boundary.
 gasesplant|10B:31|Plant gas exchange|Leaf surface code|Stomata per mm²|Use calibrated leaf micrographs. Count stomata in equal areas on upper and lower surfaces. Compare several fields and note adaptations for gas exchange.
 blood|11G:13 10B:38|Circulation and blood groups|Model card code|Matching cards|Use teacher-supplied antigen and antibody symbol cards. Count pairings under a simplified ABO classroom rule. Record which symbols conflict. This is a model exercise only.
@@ -260,9 +507,12 @@ turgor|12B:25|Plant support by turgor|Salt concentration (%)|Tip deflection (mm)
 response|12B:28 11G:23|Reaction time|Trial number|Catch distance (cm)|With a consenting partner, catch a vertically released ruler between finger and thumb. Use an unpredictable release time. Record the distance fallen. Explain why this is a voluntary response.
 eye|12B:30 11G:24|Eye accommodation model|Target distance (cm)|Lens power (D)|Use a virtual eye with fixed retinal distance of 2 cm. Determine the focusing power needed for targets at different distances. Explain why a fixed focus blurs some targets.
 joint|12B:33 12G:22|Levers in the arm|Load distance (cm)|Muscle force (N)|Use a hinged model forearm with a 4 cm effort arm and a 1 N load. Change load distance from the pivot. Compare measured effort with the moments prediction.
-`)
+`,
+);
 
-field('Physics',`
+field(
+  "Physics",
+  `
 series|7I:42 10P:48|Series and parallel lamps|Number of lamps|Total current (mA)|Use readings from an approved low-voltage circuit simulator. Record current with equal lamps in series. Repeat the comparison in parallel and note differences in brightness.
 massweight|7I:17|Mass and weight|Mass (g)|Weight (N)|Zero a classroom spring balance. Compare known small masses weighed on a digital balance with the corresponding force readings. Compare the slope in kilograms with local gravity.
 torque|10P:28|Turning effect of a couple|Force separation (m)|Torque (N m)|Apply two equal opposite forces on a classroom turning disc using its gauges. Vary their perpendicular separation and compare torque at a fixed force of 2 N.
@@ -270,7 +520,7 @@ internal|10P:48|EMF and internal resistance|Load current (A)|Terminal voltage (V
 doppler|10P:37|Doppler shift in sound|Source speed toward listener (m/s)|Observed frequency (Hz)|Use simulated sound waves for a moving 440 Hz source and stationary listener. Compare the spacing of arriving wavefronts. Assume sound speed of 343 m/s.
 shield|10P:41 12C:25|Radiation attenuation|Shield thickness (mm)|Corrected counts per minute|Use a virtual detector. Compare predicted counts after successive layers and find the half-value thickness. Use no physical sources.
 diverging|12P:27|Diverging lens image|Object distance (cm)|Signed image distance (cm)|Use a virtual ray diagram for a lens with focal length −10 cm. Trace extensions of outgoing rays and identify the virtual image. Compare with the converging lens trial.
-thermal|11P:30|Thermionic emission|Cathode temperature (K)|Current density (A/m²)|Use simulation only. Compare emission from a model surface of work function 4.5 eV. Plot the change with absolute temperature and note the scale of variation.
+thermal|11P:29|Thermionic emission|Cathode temperature (K)|Current density (A/m²)|Use simulation only. Compare emission from a model surface of work function 4.5 eV. Plot the change with absolute temperature and note the scale of variation.
 coulomb|11P:33|Electrostatic force|Charge separation (cm)|Force magnitude (N)|Use two virtual 1 µC charges. Double the separation repeatedly. Compare force ratios and note how changing a sign affects direction.
 charging|11P:34|Capacitor charging|Elapsed time (s)|Voltage (V)|Use a 5 V virtual source and an initially uncharged capacitor with time constant 2 s. Compare with discharge at the same times.
 rectifier|11P:38|Half-wave rectification|Time (ms)|Output voltage (V)|Read virtual traces of a 50 Hz sine input of peak 5 V and an ideal diode. Identify the conducting half-cycle. Use simulations only.
@@ -278,104 +528,587 @@ magnetise|10G:54 11P:35|Magnetisation and retention|Strokes|Clips attracted|Obse
 heating|11G:43|Heating effect of current|Current (A)|Energy transferred (J)|Use a virtual fixed 10 Ω resistor over 30 seconds. Compare energy transfer for several currents with current squared. Do not heat physical wires.
 generator|12P:36|Alternating generator|Rotations per second|Peak voltage (V)|Compare simulated output traces at constant field and coil area. Record peak amplitude and count cycles in one second. Note alternating polarity.
 wiring|12P:38 12G:47|Domestic wiring diagram|Active appliances|Total power (W)|Use a virtual diagram of identical parallel 60 W lamps. Switch branches on independently. Compare the total with a series model. No work on actual wiring.
-`)
-field('Chemistry',`
+`,
+);
+field(
+  "Chemistry",
+  `
 sieve|7I:21|Sieving mixtures|Mesh opening (mm)|Mass passing (g)|Separate a dry mixture of clean coarse sand and gravel in labelled sieves. Use equal initial portions. Weigh the fraction passing each mesh and compare with retained mass.
 magsep|7I:40|Magnetic separation|Pass number|Steel clips recovered|Mix steel and plastic clips. Pass a covered classroom magnet over the mixture at a constant gap. Count the total recovered after each pass and identify remaining material.
 settle|7I:20|Settling and decantation|Settling time (min)|Clear layer depth (mm)|Use equal amounts of clean sand and water in a transparent cup. Mark the clear layer at regular times. Compare final clarity before and after gently pouring off the top layer.
 fraction|7I:20|Fractional distillation|Distillate collected (mL)|Vapour temperature (°C)|Read a recorded fractional distillation trace. Identify plateaus and relate each to a reference boiling range. No heating or handling of distillates.
 melting|8I:16|Impurities and melting point|Impurity fraction (%)|Melting onset (°C)|Compare teacher-supplied cooling curves for pure and impure samples of the same material. Record onset and range. Distinguish a plateau from a sloping transition.
 hydration|12C:18|Hydration energy cycle|Amount (mol)|Heat of hydration (kJ)|Use paired dissolution heat records for hydrated and anhydrous forms. Subtract signed heats on the same mole basis. Check that the indirect path balances.
-`)
-field('Biology',`
+`,
+);
+field(
+  "Biology",
+  `
 stomata|10B:31|Sites of plant gas exchange|Tissue code|Visible openings per cm²|Use calibrated photos of leaf surfaces and stem lenticels. Count openings within equal areas and explain structural differences.
 plantwaste|11B:33|Excretion in plants|Observation day|Leaves shed|Use time-lapse records of marked trees. Count newly shed leaves daily and record signs of other waste products from images. Discuss alternative explanations for leaf loss.
 meiosis|11B:22 12G:15|Mitosis versus meiosis|Division number|Chromosomes per daughter cell|Use paired coloured counters to represent three chromosome pairs. Trace one mitotic and two meiotic divisions. Count chromosomes per cell and compare daughter cell numbers.
 animal|10B:41 11G:15|Respiratory surfaces|Image code|Surface length (mm)|Trace folded gill or lung surfaces on calibrated diagrams with string. Compare boundary lengths across equal-width fields. Identify adaptations for diffusion.
 nastic|12B:23|Nastic response|Time after stimulus (s)|Leaf angle (°)|Read time-lapse photographs of a responsive plant. Measure the angle between leaflets before and after the event. Compare with a directional growth response.
 sense|12B:30 11G:24|Visual blind spot model|Viewing distance (cm)|Blind spot offset (cm)|Use a classroom visual-field chart with a fixed cross and movable dot. At each distance record the offset at which a dot disappears during steady fixation. Compare ratios. This is a perception demonstration.
-`)
-function model(id,min,max,initial,model,run){
- const e=experiments.find(e=>e.id===id)
- Object.assign(e,{min,max,initial,model,run})
+`,
+);
+function model(id, min, max, initial, model, run) {
+  const e = experiments.find((e) => e.id === id);
+  Object.assign(e, { min, max, initial, model, run });
 }
-model('spring',0,4,1,'Ideal spring with stiffness 50 N/m. Extension = force ÷ stiffness.',x=>2*x)
-model('waterpressure',0,100,10,'Fresh water, ρ = 1000 kg/m³. Gauge pressure = ρgh.',x=>98.1*x)
-model('massweight',0,500,100,'Weight = mass in kilograms × 9.81 m/s².',x=>.00981*x)
-model('motion',0,10,2,'Cart travels at a constant 2 m/s from zero.',x=>2*x)
-model('gravity',0,1,.3,'From rest with no drag. Distance = ½gt².',x=>4.905*x*x)
-model('pascal',0,10,2,'Ideal incompressible fluid and a 3 to 1 area ratio.',x=>3*x)
-model('moments',0,45,10,'Equal opposing moments with a 2 N counterweight and a 1 N load.',x=>x/2)
-model('pulley',1,8,2,'Frictionless supports share a 4 N load equally.',x=>4/x)
-model('torque',0,1,.2,'Couple moment = force × separation.',x=>2*x)
-model('decay',0,12,1,'Independent coin tosses for 100 starting counters. Whole rounds only.',x=>Array.from({length:100},()=>Number(Math.random()<2**-x)).reduce((a,b)=>a+b,0))
-model('shield',0,50,10,'Ideal attenuation with 1000 initial counts per minute and 5 mm half-value thickness.',x=>1000*2**(-x/5))
-model('standing',1,10,2,'Fixed ends, 1 m string and 80 m/s wave speed. Use whole modes.',x=>40*x)
-model('echo',1,100,20,'Round trip through air at 343 m/s.',x=>2000*x/343)
-model('ohm',0,3,1,'100 Ω fixed resistor, I = V/R in amperes.',x=>10*x)
-model('network',1,10,2,'Equal 100 Ω resistors in parallel. Use whole counts.',x=>100/x)
-model('bridge',1,99,50,'Balanced ratio R / 10 = L / (100 − L).',x=>10*x/(100-x))
-model('internal',0,.5,.1,'Ideal EMF 1.5 V, internal resistance 0.6 Ω.',x=>1.5-.6*x)
-model('doppler',0,60,20,'Approaching subsonic source. Frequency = 440 × 343 / (343 − speed).',x=>440*343/(343-x))
-model('orbit',.1,40,1,'Circular orbits around one solar mass. T² = r³.',x=>x**1.5)
-model('flow',1,10,3,'Incompressible flow of 60 cm³/s.',x=>60/x)
-model('bernoulli',0,10,2,'Ideal horizontal flow with water density 1000 kg/m³.',x=>500*x*x)
-model('trajectory',0,1.2,.4,'Initial upward speed 6 m/s. Ignore drag and measure height relative to release.',x=>6*x-4.905*x*x)
-model('snell',0,89,30,'Air into glass of index 1.5. Apply Snell’s law.',x=>Math.asin(Math.sin(x*Math.PI/180)/1.5)*180/Math.PI)
-model('depth',1,50,10,'Near normal viewing in water with index 4/3.',x=>.75*x)
-model('signal',.1,50,10,'Frequency = 1 / period in seconds.',x=>1000/x)
-model('thermal',1000,2800,2000,'Richardson model with A = 1.2 × 10⁶ A m⁻² K⁻².',x=>1.2e6*x*x*Math.exp(-4.5/(8.617333e-5*x)))
-model('capacitor',0,14,2,'Exponential discharge with time constant 2 s.',x=>5*Math.exp(-x/2))
-model('charging',0,14,2,'Exponential charging towards 5 V.',x=>5*(1-Math.exp(-x/2)))
-model('capnet',1,12,2,'Series capacitors, each 10 µF. Use whole counts.',x=>10/x)
-model('coulomb',1,100,10,'Coulomb law in vacuum. k ≈ 8.99 × 10⁹.',x=>89.9/x**2)
-model('rectifier',0,60,5,'Ideal diode with no forward drop.',x=>Math.max(0,5*Math.sin(Math.PI*x/10)))
-model('motor',0,2,.5,'F = BIL for B = 0.3 T and length 0.1 m.',x=>.03*x)
-model('dynamics',0,12,4,'Net force divided by mass 2 kg.',x=>x/2)
-model('momentum',-5,5,1,'Closed cart system with no external impulse.',x=>x)
-model('inertia',.5,5,1,'Impulse of 2 N s with constant mass.',x=>2/x)
-model('reaction',-5,5,2,'Equal and opposite forces in one dimension.',x=>-x)
-model('friction',1,20,5,'Sliding friction on a level surface with coefficient 0.35.',x=>.35*x)
-model('circular',0,5,2,'Radial force = mass × speed² / radius.',x=>.4*x*x)
-model('pendulum',10,200,50,'Small swing period = 2π√(length / g) with length in metres.',x=>2*Math.PI*Math.sqrt(x/981))
-model('float',1,1.2,1,'Block density 0.8 g/mL and uniform cross-section.',x=>.8/x)
-model('buoyancy',0,500,100,'Upthrust equals weight of fresh water displaced.',x=>.00981*x)
-model('heat',0,10000,4180,'Ignore heat losses and container heat capacity. Specific heat 4.18 J/g°C.',x=>x/418)
-model('latent',0,50,10,'Pure ice at 0 °C, latent heat 334 J/g.',x=>334*x)
-model('lens',11,100,20,'Thin converging lens with focal length 10 cm.',x=>10*x/(x-10))
-model('diverging',1,100,20,'Thin diverging lens with focal length −10 cm.',x=>-10*x/(x+10))
-model('mirror',11,100,20,'Paraxial rays and concave mirror of focal length 10 cm.',x=>10*x/(x-10))
-model('photo',1,20,6,'Photon energy minus work function. Zero below threshold denotes no emission.',x=>Math.max(0,.41356677*x-2))
-model('transformer',1,300,50,'Ideal transformer with no losses.',x=>.02*x)
-model('self',0,100,20,'Magnitude of induced EMF with mutual inductance 0.05 H.',x=>.05*x)
-model('powerbill',0,24,3,'A steady 60 W load for the selected duration.',x=>.06*x)
-model('heating',0,1,.5,'Energy = I²Rt.',x=>300*x*x)
-model('generator',0,50,5,'Peak EMF = 2πfNBA, NBA = 0.05 Wb-turn.',x=>.1*Math.PI*x)
-model('wiring',1,10,2,'Constant voltage and equal parallel loads. Use whole counts.',x=>60*x)
-model('isotopes',0,100,25,'Weighted mean using nominal isotope masses.',x=>35+.02*x)
-model('ionic',1,25,3,'Neutral formula units with two negative charges per calcium ion.',x=>2*x)
-model('mole',0,10,1,'Assume a final volume of 0.25 L.',x=>x/(58.44*.25))
-model('titration',1,50,25,'Equivalence with a one-to-one reaction. Compare moles, not volumes.',x=>.8*x)
-model('boyle',30,120,60,'Ideal gas, PV = 6000 kPa mL.',x=>6000/x)
-model('charles',150,600,300,'Ideal gas with constant V/T of 1 mL/K.',x=>x)
-model('pressurelaw',150,600,300,'Ideal gas with constant P/T of 1/3 kPa/K.',x=>x/3)
-model('gasdiffusion',2,150,32,'Graham’s ideal effusion law used as a comparison model.',x=>Math.sqrt(28/x))
-model('rates',0,2,.5,'First-order loss with rate constant 0.03 s⁻¹.',x=>.03*x)
-model('equilibrium',0,5,1,'One-to-one conversion, closed system with constant volume.',x=>.75*x)
-model('organic',1,20,5,'Straight-chain saturated alkanes. Whole carbon counts only.',x=>2*x+2)
-model('enthalpy',0,.1,.02,'Ideal strong acid and strong base, 57 kJ released per mol.',x=>57*x)
-model('electrolysis',0,10000,1000,'Ideal copper deposition with 100% efficiency and 2 electrons per copper ion.',x=>63.546*x/(2*96485))
-model('scale',40,400,100,'A microscope with field number 18 mm and a 10× eyepiece.',x=>180/x)
-model('cellsize',1,50,10,'A calibrated field 500 µm wide.',x=>500/x)
-model('diffusion',0,600,60,'Ideal two-dimensional diffusion. RMS radius √(4Dt) with example D = 0.001 mm²/s. A visible colour boundary is only a proxy.',x=>Math.sqrt(.004*x))
-model('circulation',40,160,70,'Fixed 70 mL stroke volume, ideal pump.',x=>70*x)
-model('traits',1,10000,100,'Independent model offspring with dominant probability 0.75. Use whole counts.',x=>{let n=0;for(let i=0;i<x;i++)if(Math.random()<.75)n++;return 100*n/x})
-model('eye',10,200,25,'Thin lens power = reciprocal target distance plus reciprocal retinal distance in metres.',x=>50+100/x)
-model('joint',1,40,20,'Massless horizontal lever, perpendicular forces.',x=>x/4)
-const integers=new Set('decay standing network capnet wiring ionic organic cellsize traits transformer'.split(' '))
-for(const e of experiments)e.integer=e.subject==='Computation'||integers.has(e.id)
-
-field('Biology',`
+model(
+  "spring",
+  0,
+  4,
+  1,
+  "Ideal spring with stiffness 50 N/m. Extension = force ÷ stiffness.",
+  (x) => 2 * x,
+);
+model(
+  "waterpressure",
+  0,
+  100,
+  10,
+  "Fresh water, ρ = 1000 kg/m³. Gauge pressure = ρgh.",
+  (x) => 98.1 * x,
+);
+model(
+  "massweight",
+  0,
+  500,
+  100,
+  "Weight = mass in kilograms × 9.81 m/s².",
+  (x) => 0.00981 * x,
+);
+model(
+  "motion",
+  0,
+  10,
+  2,
+  "Cart travels at a constant 2 m/s from zero.",
+  (x) => 2 * x,
+);
+model(
+  "gravity",
+  0,
+  1,
+  0.3,
+  "From rest with no drag. Distance = ½gt².",
+  (x) => 4.905 * x * x,
+);
+model(
+  "pascal",
+  0,
+  10,
+  2,
+  "Ideal incompressible fluid and a 3 to 1 area ratio.",
+  (x) => 3 * x,
+);
+model(
+  "moments",
+  0,
+  45,
+  10,
+  "Equal opposing moments with a 2 N counterweight and a 1 N load.",
+  (x) => x / 2,
+);
+model(
+  "pulley",
+  1,
+  8,
+  2,
+  "Frictionless supports share a 4 N load equally.",
+  (x) => 4 / x,
+);
+model("torque", 0, 1, 0.2, "Couple moment = force × separation.", (x) => 2 * x);
+model(
+  "decay",
+  0,
+  12,
+  1,
+  "Independent coin tosses for 100 starting counters. Whole rounds only.",
+  (x) =>
+    Array.from({ length: 100 }, () => Number(Math.random() < 2 ** -x)).reduce(
+      (a, b) => a + b,
+      0,
+    ),
+);
+model(
+  "shield",
+  0,
+  50,
+  10,
+  "Ideal attenuation with 1000 initial counts per minute and 5 mm half-value thickness.",
+  (x) => 1000 * 2 ** (-x / 5),
+);
+model(
+  "standing",
+  1,
+  10,
+  2,
+  "Fixed ends, 1 m string and 80 m/s wave speed. Use whole modes.",
+  (x) => 40 * x,
+);
+model(
+  "echo",
+  1,
+  100,
+  20,
+  "Round trip through air at 343 m/s.",
+  (x) => (2000 * x) / 343,
+);
+model(
+  "ohm",
+  0,
+  3,
+  1,
+  "100 Ω fixed resistor, I = V/R in amperes.",
+  (x) => 10 * x,
+);
+model(
+  "network",
+  1,
+  10,
+  2,
+  "Equal 100 Ω resistors in parallel. Use whole counts.",
+  (x) => 100 / x,
+);
+model(
+  "bridge",
+  1,
+  99,
+  50,
+  "Balanced ratio R / 10 = L / (100 − L).",
+  (x) => (10 * x) / (100 - x),
+);
+model(
+  "internal",
+  0,
+  0.5,
+  0.1,
+  "Ideal EMF 1.5 V, internal resistance 0.6 Ω.",
+  (x) => 1.5 - 0.6 * x,
+);
+model(
+  "doppler",
+  0,
+  60,
+  20,
+  "Approaching subsonic source. Frequency = 440 × 343 / (343 − speed).",
+  (x) => (440 * 343) / (343 - x),
+);
+model(
+  "orbit",
+  0.1,
+  40,
+  1,
+  "Circular orbits around one solar mass. T² = r³.",
+  (x) => x ** 1.5,
+);
+model("flow", 1, 10, 3, "Incompressible flow of 60 cm³/s.", (x) => 60 / x);
+model(
+  "bernoulli",
+  0,
+  10,
+  2,
+  "Ideal horizontal flow with water density 1000 kg/m³.",
+  (x) => 500 * x * x,
+);
+model(
+  "trajectory",
+  0,
+  1.2,
+  0.4,
+  "Initial upward speed 6 m/s. Ignore drag and measure height relative to release.",
+  (x) => 6 * x - 4.905 * x * x,
+);
+model(
+  "snell",
+  0,
+  89,
+  30,
+  "Air into glass of index 1.5. Apply Snell’s law.",
+  (x) => (Math.asin(Math.sin((x * Math.PI) / 180) / 1.5) * 180) / Math.PI,
+);
+model(
+  "depth",
+  1,
+  50,
+  10,
+  "Near normal viewing in water with index 4/3.",
+  (x) => 0.75 * x,
+);
+model(
+  "signal",
+  0.1,
+  50,
+  10,
+  "Frequency = 1 / period in seconds.",
+  (x) => 1000 / x,
+);
+model(
+  "thermal",
+  1000,
+  2800,
+  2000,
+  "Richardson model with A = 1.2 × 10⁶ A m⁻² K⁻².",
+  (x) => 1.2e6 * x * x * Math.exp(-4.5 / (8.617333e-5 * x)),
+);
+model(
+  "capacitor",
+  0,
+  14,
+  2,
+  "Exponential discharge with time constant 2 s.",
+  (x) => 5 * Math.exp(-x / 2),
+);
+model(
+  "charging",
+  0,
+  14,
+  2,
+  "Exponential charging towards 5 V.",
+  (x) => 5 * (1 - Math.exp(-x / 2)),
+);
+model(
+  "capnet",
+  1,
+  12,
+  2,
+  "Series capacitors, each 10 µF. Use whole counts.",
+  (x) => 10 / x,
+);
+model(
+  "coulomb",
+  1,
+  100,
+  10,
+  "Coulomb law in vacuum. k ≈ 8.99 × 10⁹.",
+  (x) => 89.9 / x ** 2,
+);
+model("rectifier", 0, 60, 5, "Ideal diode with no forward drop.", (x) =>
+  Math.max(0, 5 * Math.sin((Math.PI * x) / 10)),
+);
+model(
+  "motor",
+  0,
+  2,
+  0.5,
+  "F = BIL for B = 0.3 T and length 0.1 m.",
+  (x) => 0.03 * x,
+);
+model("dynamics", 0, 12, 4, "Net force divided by mass 2 kg.", (x) => x / 2);
+model(
+  "momentum",
+  -5,
+  5,
+  1,
+  "Closed cart system with no external impulse.",
+  (x) => x,
+);
+model(
+  "inertia",
+  0.5,
+  5,
+  1,
+  "Impulse of 2 N s with constant mass.",
+  (x) => 2 / x,
+);
+model(
+  "reaction",
+  -5,
+  5,
+  2,
+  "Equal and opposite forces in one dimension.",
+  (x) => -x,
+);
+model(
+  "friction",
+  1,
+  20,
+  5,
+  "Sliding friction on a level surface with coefficient 0.35.",
+  (x) => 0.35 * x,
+);
+model(
+  "circular",
+  0,
+  5,
+  2,
+  "Radial force = mass × speed² / radius.",
+  (x) => 0.4 * x * x,
+);
+model(
+  "pendulum",
+  10,
+  200,
+  50,
+  "Small swing period = 2π√(length / g) with length in metres.",
+  (x) => 2 * Math.PI * Math.sqrt(x / 981),
+);
+model(
+  "float",
+  1,
+  1.2,
+  1,
+  "Block density 0.8 g/mL and uniform cross-section.",
+  (x) => 0.8 / x,
+);
+model(
+  "buoyancy",
+  0,
+  500,
+  100,
+  "Upthrust equals weight of fresh water displaced.",
+  (x) => 0.00981 * x,
+);
+model(
+  "heat",
+  0,
+  10000,
+  4180,
+  "Ignore heat losses and container heat capacity. Specific heat 4.18 J/g°C.",
+  (x) => x / 418,
+);
+model(
+  "latent",
+  0,
+  50,
+  10,
+  "Pure ice at 0 °C, latent heat 334 J/g.",
+  (x) => 334 * x,
+);
+model(
+  "lens",
+  11,
+  100,
+  20,
+  "Thin converging lens with focal length 10 cm.",
+  (x) => (10 * x) / (x - 10),
+);
+model(
+  "diverging",
+  1,
+  100,
+  20,
+  "Thin diverging lens with focal length −10 cm.",
+  (x) => (-10 * x) / (x + 10),
+);
+model(
+  "mirror",
+  11,
+  100,
+  20,
+  "Paraxial rays and concave mirror of focal length 10 cm.",
+  (x) => (10 * x) / (x - 10),
+);
+model(
+  "photo",
+  1,
+  20,
+  6,
+  "Photon energy minus work function. Zero below threshold denotes no emission.",
+  (x) => Math.max(0, 0.41356677 * x - 2),
+);
+model(
+  "transformer",
+  1,
+  300,
+  50,
+  "Ideal transformer with no losses.",
+  (x) => 0.02 * x,
+);
+model(
+  "self",
+  0,
+  100,
+  20,
+  "Magnitude of induced EMF with mutual inductance 0.05 H.",
+  (x) => 0.05 * x,
+);
+model(
+  "powerbill",
+  0,
+  24,
+  3,
+  "A steady 60 W load for the selected duration.",
+  (x) => 0.06 * x,
+);
+model("heating", 0, 1, 0.5, "Energy = I²Rt.", (x) => 300 * x * x);
+model(
+  "generator",
+  0,
+  50,
+  5,
+  "Peak EMF = 2πfNBA, NBA = 0.05 Wb-turn.",
+  (x) => 0.1 * Math.PI * x,
+);
+model(
+  "wiring",
+  1,
+  10,
+  2,
+  "Constant voltage and equal parallel loads. Use whole counts.",
+  (x) => 60 * x,
+);
+model(
+  "isotopes",
+  0,
+  100,
+  25,
+  "Weighted mean using nominal isotope masses.",
+  (x) => 35 + 0.02 * x,
+);
+model(
+  "ionic",
+  1,
+  25,
+  3,
+  "Neutral formula units with two negative charges per calcium ion.",
+  (x) => 2 * x,
+);
+model(
+  "mole",
+  0,
+  10,
+  1,
+  "Assume a final volume of 0.25 L.",
+  (x) => x / (58.44 * 0.25),
+);
+model(
+  "titration",
+  1,
+  50,
+  25,
+  "Equivalence with a one-to-one reaction. Compare moles, not volumes.",
+  (x) => 0.8 * x,
+);
+model("boyle", 30, 120, 60, "Ideal gas, PV = 6000 kPa mL.", (x) => 6000 / x);
+model(
+  "charles",
+  150,
+  600,
+  300,
+  "Ideal gas with constant V/T of 1 mL/K.",
+  (x) => x,
+);
+model(
+  "pressurelaw",
+  150,
+  600,
+  300,
+  "Ideal gas with constant P/T of 1/3 kPa/K.",
+  (x) => x / 3,
+);
+model(
+  "gasdiffusion",
+  2,
+  150,
+  32,
+  "Graham’s ideal effusion law used as a comparison model.",
+  (x) => Math.sqrt(28 / x),
+);
+model(
+  "rates",
+  0,
+  2,
+  0.5,
+  "First-order loss with rate constant 0.03 s⁻¹.",
+  (x) => 0.03 * x,
+);
+model(
+  "equilibrium",
+  0,
+  5,
+  1,
+  "One-to-one conversion, closed system with constant volume.",
+  (x) => 0.75 * x,
+);
+model(
+  "organic",
+  1,
+  20,
+  5,
+  "Straight-chain saturated alkanes. Whole carbon counts only.",
+  (x) => 2 * x + 2,
+);
+model(
+  "enthalpy",
+  0,
+  0.1,
+  0.02,
+  "Ideal strong acid and strong base, 57 kJ released per mol.",
+  (x) => 57 * x,
+);
+model(
+  "electrolysis",
+  0,
+  10000,
+  1000,
+  "Ideal copper deposition with 100% efficiency and 2 electrons per copper ion.",
+  (x) => (63.546 * x) / (2 * 96485),
+);
+model(
+  "scale",
+  40,
+  400,
+  100,
+  "A microscope with field number 18 mm and a 10× eyepiece.",
+  (x) => 180 / x,
+);
+model("cellsize", 1, 50, 10, "A calibrated field 500 µm wide.", (x) => 500 / x);
+model(
+  "diffusion",
+  0,
+  600,
+  60,
+  "Ideal two-dimensional diffusion. RMS radius √(4Dt) with example D = 0.001 mm²/s. A visible colour boundary is only a proxy.",
+  (x) => Math.sqrt(0.004 * x),
+);
+model(
+  "circulation",
+  40,
+  160,
+  70,
+  "Fixed 70 mL stroke volume, ideal pump.",
+  (x) => 70 * x,
+);
+model(
+  "traits",
+  1,
+  10000,
+  100,
+  "Independent model offspring with dominant probability 0.75. Use whole counts.",
+  (x) => {
+    let n = 0;
+    for (let i = 0; i < x; i++) if (Math.random() < 0.75) n++;
+    return (100 * n) / x;
+  },
+);
+model(
+  "eye",
+  10,
+  200,
+  25,
+  "Thin lens power = reciprocal target distance plus reciprocal retinal distance in metres.",
+  (x) => 50 + 100 / x,
+);
+model(
+  "joint",
+  1,
+  40,
+  20,
+  "Massless horizontal lever, perpendicular forces.",
+  (x) => x / 4,
+);
+const integers = new Set(
+  "decay standing network capnet wiring ionic organic cellsize traits transformer".split(
+    " ",
+  ),
+);
+field(
+  "Biology",
+  `
 transect|11B:16 12G:12|Vegetation along a transect|Distance along tape (m)|Ground cover (%)|In an approved area, lay a tape across a light gradient. At regular intervals use a gridded quadrat. Count squares at least half covered by the same plant type. Record shade and moisture as possible confounders.
 herbarium|10B:17 11B:21|Photographic herbarium|Plant code|Vein count|Build a photographic collection with a scale. Compare leaves at similar maturity, count main lateral veins on one side, and record margins and habitat. Use an identification key to check names.
 apical|11B:30|Apical dominance|Day|Side shoots|Use paired dated images of intact and previously pruned plants. Count growing side shoots on matched stems. Record which group each observation comes from and compare changes from day zero.
@@ -386,8 +1119,11 @@ ear|12B:30 11G:24|Vibration and the ear|Source distance (cm)|Sound level (dB)|Us
 support|12B:25|Plant support structures|Stem code|Bending angle (°)|Use teacher-provided stem photographs with the same small applied load. Measure deflection from vertical and compare tissue patterns in matching stem sections.
 heartpath|10B:38 11G:14|Comparative anatomy of the heart|Animal group code|Heart chambers|Use labelled classroom diagrams of fish, amphibian and mammalian circulation. Count chambers and trace the paths to respiratory surfaces and body. Explain any mixing.
 lungmodel|10B:41 11G:16|Respiratory system models|Rib cage model width (cm)|Enclosed volume (cm³)|Compare scale models of inhalation and exhalation. Use measured dimensions to estimate volume by approximating each chest as a cylinder. Discuss diaphragm movement.
-`)
-field('Chemistry',`
+`,
+);
+field(
+  "Chemistry",
+  `
 saltprep|10C:35 11C:16|Soluble salt preparation evidence|Theoretical yield (g)|Dry crystals (g)|Compare supervised class records from direct combination and acid reactions. Identify separation and crystallisation stages on a flow chart. Calculate percentage yield for each route using supplied masses.
 precipitate|10C:36 11C:16|Precipitation and insoluble salts|Limiting amount (mmol)|Dry precipitate (g)|Use teacher-provided precipitation data. Subtract dry filter mass from combined mass. Compare recovered mass per millimole and explain why the filtrate is excluded.
 redox|11C:12 12C:21|Redox titration records|Aliquot (mL)|Titre (mL)|Use an instructor-supplied redox titration table with half-equations. Compare repeated endpoint volumes. Balance electrons and use the mole ratio to infer the unknown concentration.
@@ -396,8 +1132,11 @@ catalyst|10G:43 11C:21|Catalysts and reaction rates|Catalyst mass (g)|Initial ra
 soap|12C:33 12G:34|Detergent preparation and recovery|Starting batch mass (g)|Product mass (g)|Use a teacher demonstration record. Compare quantities before and after separation and drying. Explain changes in mass. Compare product behaviour with a soapless detergent using supplied samples of results.
 gasratio|11C:19|Combining gas volumes|Starting volume (mL)|Product volume (mL)|Use molecule cards for a supplied balanced gas reaction. Count products for different starting amounts at the same temperature and pressure, with the other reactant in excess.
 half|12C:25 10P:41|Half-life from background-corrected data|Elapsed time (min)|Net count rate per min|Use virtual detector readings with background subtracted. Find the intervals over which the rate halves independently of the starting time. Work with simulated data only.
-`)
-field('Physics',`
+`,
+);
+field(
+  "Physics",
+  `
 sound|9I:33|Pitch of a vibrating ruler|Overhang (cm)|Frequency (Hz)|Use a flexible plastic ruler held securely at a desk edge. Gently displace the free end and use a classroom frequency meter. Keep the ruler and starting displacement the same.
 solar|8I:28|Light to electrical energy|Light level (lux)|Output voltage (V)|Compare a miniature classroom solar cell at different daylight intensities with the same load. Record the voltage using an approved meter and note shading.
 expansionwater|10P:25|Thermal expansion of liquids|Temperature change (°C)|Liquid level change (mm)|Read a teacher demonstration with a graduated expansion tube. Compare liquids of equal starting volume at the same temperature changes. Account for expansion of the vessel.
@@ -405,16 +1144,47 @@ incline|11P:17|Acceleration on an incline|Inclination angle (°)|Acceleration (m
 optic|11P:25|Refraction and critical angle|Refractive index|Critical angle (°)|Read the last transmitted ray in a simulated dense-to-air boundary. Compare different transparent media and test the reciprocal sine relationship.
 capacitorarea|11P:34|Parallel plate capacitance|Plate overlap (cm²)|Capacitance (pF)|Use a virtual air-gap capacitor with fixed 1 mm separation. Change overlap while holding the gap constant and compare capacitance per unit area.
 thermalpower|11G:43|Heating and resistance|Resistance (Ω)|Power (W)|Use a virtual circuit supplying a fixed 0.2 A. Compare power dissipation for different resistors with the heating effect experiment at fixed resistance.
-`)
-model('incline',0,45,15,'No friction. Acceleration is g sin θ.',x=>9.81*Math.sin(x*Math.PI/180))
-model('optic',1.01,2.5,1.5,'Light travels into air with refractive index 1.',x=>Math.asin(1/x)*180/Math.PI)
-model('capacitorarea',1,100,20,'Neglect fringing fields. C = ε₀A/d.',x=>.8854*x)
-model('thermalpower',1,100,20,'Electrical power = I²R.',x=>.04*x)
-model('half',0,60,5,'Expected count rate for a half-life of 10 minutes.',x=>800*2**(-x/10))
-experiments.sort((a,b)=>(parseInt(a.refs[0])||13)-(parseInt(b.refs[0])||13))
+`,
+);
+model(
+  "incline",
+  0,
+  45,
+  15,
+  "No friction. Acceleration is g sin θ.",
+  (x) => 9.81 * Math.sin((x * Math.PI) / 180),
+);
+model(
+  "optic",
+  1.01,
+  2.5,
+  1.5,
+  "Light travels into air with refractive index 1.",
+  (x) => (Math.asin(1 / x) * 180) / Math.PI,
+);
+model(
+  "capacitorarea",
+  1,
+  100,
+  20,
+  "Neglect fringing fields. C = ε₀A/d.",
+  (x) => 0.8854 * x,
+);
+model("thermalpower", 1, 100, 20, "Electrical power = I²R.", (x) => 0.04 * x);
+model(
+  "half",
+  0,
+  60,
+  5,
+  "Expected count rate for a half-life of 10 minutes.",
+  (x) => 800 * 2 ** (-x / 10),
+);
+experiments.sort(
+  (a, b) => (parseInt(a.refs[0]) || 13) - (parseInt(b.refs[0]) || 13),
+);
 
 // Small invented classroom datasets for analysis practice, never inserted into measured trials.
-const examples=`
+const examples = `
 cells|1 plant, 2 animal. Compare the counts of visible walls out of 10 cells.|1:90 1:100 2:0 2:0
 osmosis|Same size strips and duration. Estimate the salt concentration giving no net change.|0:9 0.5:5 1:1 1.5:-3 2:-7
 leaf|1 sun, 2 shade. Do the ranges overlap?|1:17 1:21 1:23 2:22 2:28 2:30
@@ -499,14 +1269,8 @@ temprate|Compare the reciprocal of the time at equal temperature intervals.|15:1
 catalyst|Zero mass represents the control. Does doubling mass always double rate?|0:0.1 0.2:0.5 0.4:0.85 0.6:1
 soap|Compare dry recovered masses. What accounts for differences in initial water content?|10:5 20:11 30:15
 expansionwater|One liquid and a reference tube. Plot the height difference against temperature change.|0:0 5:2 10:4.2 15:6.7
-`
-for(const line of examples.trim().split('\n')){
- const [id,question,values]=line.split('|')
- const entry=experiments.find(e=>e.id===id)
- entry.example={question,rows:values.split(' ').map(pair=>{const [x,y]=pair.split(':').map(Number);return {x,y}})}
-}
-
-const extra=`
+`;
+const extra = `
 density|Estimate the density from mass divided by volume. Check whether it is consistent across trials.|5:13.5 10:27.2 15:40.4
 length|Estimate the thickness of one sheet. Which stack reduces rounding error?|10:1 50:5 100:10.2 200:20.3
 volume|Check the mass expected for the indicated volume. Which mark has the largest error?|20:19.7 50:49.9 100:101
@@ -571,9 +1335,165 @@ response|Is there a practice effect? Explain why a single trial is unreliable.|1
 nastic|At zero the stimulus is introduced. Estimate how long it takes the angle to halve.|0:80 1:52 2:31 3:22
 sense|Check whether offset divided by distance stays approximately constant.|20:5.4 30:8 40:10.7
 ear|Compare sound level differences when distance is doubled.|20:60 40:54 80:49
-`
-for(const line of extra.trim().split('\n')){
- const [id,question,values]=line.split('|')
- experiments.find(e=>e.id===id).example={question,rows:values.split(' ').map(pair=>{const [x,y]=pair.split(':').map(Number);return {x,y}})}
+`;
+field(
+  "Biology",
+  `
+digestion|9I:23 10G:20|Digestion and surface area|Cuts per edge|Surface area (cm²)|Model mechanical digestion with a 4 cm paper cube. Divide each edge into equal lengths and count exposed faces after separating the pieces. Compare equal volumes of simulated food. One cut creates two sections.
+respirationrate|10B:40 10G:23|Respiration and activity|Time after activity (min)|Oxygen use (L/min)|Use anonymised class data provided by a teacher. Calculate oxygen use per minute from change in recorded volume. Compare recovery with a resting baseline. No exercise or sampling is required.
+fermentation|10G:23 10B:32 12G:31|Fermentation evidence|Observation time (h)|pH|Interpret an existing food-science dataset. Compare acidity trends with an unchanged reference. Discuss why pH alone does not identify the substance produced. Use data only.
+kidneysection|11B:45|Kidney cross-section|Section code|Cortex thickness (mm)|Use calibrated diagrams or teacher-supplied images. Measure the cortex at three positions per section. Identify the medulla and pelvis. Compare thickness relative to organ width. No dissection is needed.
+dormancy|11B:31|Dormancy and emergence|Treatment code|Emergence (%)|Use completed nursery records for treated and untreated seed batches. Calculate emergence from equal starting counts. Compare variability and note how seed age could affect results.
+pedigree|12B:15 12G:18|Inheritance in a pedigree model|Generation number|Recessive phenotype (%)|Use fictional family diagrams of a model organism. Count shaded symbols in each generation and calculate the percentage. Examine whether an unshaded parent pair could carry the recessive allele.
+reflex|11G:23 12B:28|Reflex and voluntary actions|Action code|Response latency (ms)|Use time-stamped classroom recordings. Measure the gap between cue and response. Compare reflex and voluntary examples. Do not induce a physical reflex.
+`,
+);
+field(
+  "Chemistry",
+  `
+reactivity|10C:27 10G:36|Reactivity of chemical families|Sample code|Time to endpoint (s)|Compare instructor-recorded reactions of equal amounts of selected elements under comparable conditions. Record observed changes and rank the apparent rates. Use recorded demonstrations only.
+acidreaction|10G:40 10C:33|Acid and carbonate evidence|Carbonate amount (mmol)|Gas volume (mL)|Interpret supplied gas measurements with an acid in excess under common temperature and pressure. Compare gas volume per millimole. Use class records only.
+gasidentity|11C:14|Gas identification from evidence|Gas sample code|Matching tests|Compare labelled instructor recordings of oxygen, nitrogen and hydrogen with anonymous test cards. Count observations consistent with each label. Use existing records only.
+fractionalcrystals|11G:29 11C:16|Fractional crystallisation|Final temperature (°C)|Recovered mass (g)|Use two provided solubility curves. Estimate how much of the less soluble salt precipitates when the solution cools and whether the other salt remains dissolved.
+saturation|11C:26 11G:32|Hydrocarbon saturation evidence|Model number|Multiple bonds|Compare structure cards for methane, ethene and ethyne. Count multiple bonds, record bond orders and compare with teacher-provided test observations. Use models and images only.
+electrode|12C:22 12G:38|Electrode product comparison|Electrolyte sample code|Observed products|Use teacher-supplied diagrams and product records. Compare the number of distinct products, list the observed changes at each electrode and identify which variables differed. Use records only.
+cooling|12C:18|Heating and cooling curves|Elapsed time (min)|Temperature (°C)|Plot a recorded cooling trace for a pure substance. Find a near-horizontal region. Identify whether energy continues to transfer while the temperature is steady.
+`,
+);
+field(
+  "Physics",
+  `
+volumeair|10P:18|Atmospheric support of a liquid column|Ambient pressure (kPa)|Supported height (m)|Use an ideal virtual water column with a vacuum above. Compare atmospheric pressure with ρgh for fresh water. Keep gravity at 9.81 m/s².
+wavebend|10G:53 10P:37|Diffraction through a gap|Gap width (cm)|Spread angle (°)|Inspect top-view ripple tank photographs at constant wavelength. Measure the angle subtended by the emerging wavefront using a protractor. Compare narrow and wide openings.
+primarycell|8I:28 12C:21|Chemical to electrical energy|Series cells|Open-circuit voltage (V)|Use a virtual stack of identical 1.2 V cells oriented the same way. Compare measured total potential differences on a classroom trainer. Identify the energy conversion.
+gravitymodel|11P:43|Vertical motion and thrust|Upward force (N)|Vertical acceleration (m/s²)|Use a virtual 1 kg object in free space near the Earth. Compare an upward force with its weight. Predict the direction of acceleration below and above the balance point.
+`,
+);
+model(
+  "digestion",
+  0,
+  8,
+  1,
+  "Original area 96 cm². Equal subdivision along all three axes gives 96(n + 1).",
+  (x) => 96 * (x + 1),
+);
+model(
+  "primarycell",
+  1,
+  6,
+  2,
+  "Series voltages add for cells with matching polarity.",
+  (x) => 1.2 * x,
+);
+model(
+  "volumeair",
+  60,
+  105,
+  100,
+  "Convert kPa to Pa and divide by water density times gravity.",
+  (x) => x / 9.81,
+);
+model(
+  "gravitymodel",
+  0,
+  20,
+  10,
+  "Upwards is positive. The net force on the 1 kg model is thrust minus 9.81 N.",
+  (x) => x - 9.81,
+);
+for (const [id, question, values] of [
+  ...[examples, extra].flatMap((s) =>
+    s
+      .trim()
+      .split("\n")
+      .map((row) => row.split("|")),
+  ),
+  [
+    "respirationrate",
+    "Baseline is 0.25 L/min. When has the recorded rate nearly returned to baseline?",
+    "0:1.2 1:0.85 2:0.5 3:0.31 4:0.26",
+  ],
+  [
+    "fermentation",
+    "The reference remains at pH 6.6. Compare the change in this fictional sample.",
+    "0:6.6 1:6.3 2:5.8 3:5.2",
+  ],
+  [
+    "kidneysection",
+    "Section 1 is 50 mm wide, section 2 is 60 mm. Compare relative thickness.",
+    "1:5 1:6 1:5 2:7 2:8 2:7",
+  ],
+  [
+    "dormancy",
+    "1 untreated, 2 treated. Compare the change in percentage points.",
+    "1:30 1:40 2:65 2:70",
+  ],
+  [
+    "pedigree",
+    "Each generation has 20 symbols. What additional evidence would distinguish inheritance models?",
+    "1:0 2:25 3:15",
+  ],
+  [
+    "reflex",
+    "1 reflex, 2 voluntary. Compare mean latencies.",
+    "1:35 1:40 2:215 2:200",
+  ],
+  [
+    "reactivity",
+    "The endpoint and starting amounts are fixed. Which sample reached the endpoint first?",
+    "1:13 2:33 3:120",
+  ],
+  [
+    "acidreaction",
+    "Estimate the volume expected for 2.5 mmol by interpolation.",
+    "1:24 2:47 3:72",
+  ],
+  [
+    "gasidentity",
+    "Candidate labels 1, 2 and 3 agree with different numbers of independent clues. What extra information would resolve a tie?",
+    "1:1 2:3 3:2",
+  ],
+  [
+    "fractionalcrystals",
+    "A saturated mixture at 80 °C contains 50 g of salt A and 10 g of B. B remains soluble at every temperature. How much A remains dissolved?",
+    "20:32 40:20 60:9 80:0",
+  ],
+  [
+    "saturation",
+    "1 methane, 2 ethene, 3 ethyne. Why is the multiple-bond count insufficient to identify the molecule?",
+    "1:0 2:1 3:1",
+  ],
+  [
+    "electrode",
+    "Samples 1 and 2 used different electrode materials. Can the product count alone identify the products?",
+    "1:2 2:1 3:2",
+  ],
+  [
+    "cooling",
+    "The room is at 20 °C. Identify the approximate phase-change interval.",
+    "0:80 1:70 2:60 3:60 4:60 5:54",
+  ],
+  [
+    "wavebend",
+    "The incoming wavelength is 2 cm. Compare openings relative to this length.",
+    "2:112 4:62 8:28 12:19",
+  ],
+]) {
+  experiments.find((e) => e.id === id).example = {
+    question,
+    rows: values.split(" ").map((pair) => {
+      const [x, y] = pair.split(":").map(Number);
+      return { x, y };
+    }),
+  };
 }
-
+for (const e of experiments) {
+  e.integer =
+    e.subject === "Computation" ||
+    integers.has(e.id) ||
+    ["digestion", "primarycell"].includes(e.id);
+  if (e.id === "saturation") e.category = true;
+}
+experiments.sort(
+  (a, b) => (parseInt(a.refs[0]) || 13) - (parseInt(b.refs[0]) || 13),
+);

@@ -358,10 +358,7 @@ function render() {
       case 1:
         return cards();
       case 2:
-        return (
-          labHome() +
-          cards()
-        );
+        return labHome() + cards();
       case 3:
       case 4:
         return events();
@@ -397,7 +394,7 @@ function render() {
       );
   });
   paint();
-  if (page === 2) mountLab(api,toast);
+  if (page === 2) mountLab(api, toast);
   if (page === 7 && $("#range")) measure(false);
 }
 function speak(text) {
