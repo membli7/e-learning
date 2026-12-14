@@ -1653,3 +1653,24 @@ reduce("electrolysis",["Current (A)","Duration (s)"],"Charge = current × time",
 reduce("solubility",["Dissolved mass at saturation (g)","Water mass (g)"],"Solubility = 100 × dissolved mass ÷ water mass",(a,b)=>100*a/b,positiveDivisor);
 reduce("enthalpy",["Solution mass (g)","Temperature rise (°C)"],"Heat transferred in kJ ≈ mass × 4.18 × rise ÷ 1000",(a,b)=>a*4.18*b/1000,(a,b)=>a>0);
 reduce("half",["Gross counts per minute","Background counts per minute"],"Net rate = gross − background",(a,b)=>a-b,(a,b)=>a>=0&&b>=0);
+
+// Group by the activity actually described, independent of subject and grade.
+const practicalIds = new Set(`
+density length volume circuit magnet poles saltwater filter chromatography plantph
+massweight sieve magsep settle direction materials area cells scale osmosis diffusion phase
+change conversion solid waterpressure solar slide leaf pollination metals hardness mirror
+convex sound collection foodlabels transport xylem transpiration circulation breathing
+beaks rate bond indicator temperature spring moments balance stability
+pulley power charge electroscope ohm wire network climate crystal twosupports
+machine resistorcode capillary quadrat growth homeostasis
+transect snell depth joint turgor response sense ear tension float buoyancy pendulum lens
+relative distantlens habitat
+`.trim().split(/\s+/))
+const representationIds = new Set(`
+components series kidney reproduction particles digestion primarycell electron foodweb seedwind virtualmirror
+bondmodel ionic isotopes decay organic traits selection meiosis cross blood bones
+voltaic polychain dimensions gravitymodel wiring
+`.trim().split(/\s+/))
+for(const e of experiments){
+  e.format=e.subject==='Computation'?'Computation':practicalIds.has(e.id)?'Hands-on':representationIds.has(e.id)?'Model activity':'Records & analysis'
+}

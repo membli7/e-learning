@@ -30,7 +30,7 @@ const source = (r, i, pages) =>
     ? `<a href="${university[r]}" target="_blank" rel="noopener">MIT OpenCourseWare · ${{ A: "Algorithms", S: "Computational thinking", N: "Numerical methods" }[r]} ↗</a>`
     : `<a href="https://drive.google.com/file/d/${designs[r]}/preview" target="_blank" rel="noopener">${level(r)} ${{ P: "Physics", B: "Biology", C: "Chemistry", G: "General Science", I: "Integrated Science" }[r.slice(-1)]} · reader p. ${pages[i].split(":")[1]}${r.startsWith("12") ? " (check draft status)" : ""} ↗</a>`;
 const control = (id, values) =>
-  `<select id="${id}" aria-label="${id === "mode" ? "Data source" : values[0]}">${values.map((v) => "<option>" + v + "</option>").join("")}</select>`;
+  `<select id="${id}" aria-label="${id === "mode" ? "Data source" : values[0]}">${values.map((v) => "<option>" + safe(v) + "</option>").join("")}</select>`;
 function indexByDesign(){
  const subject={B:'Biology',C:'Chemistry',P:'Physics',I:'Integrated Science',G:'General Science'}
  return Object.keys(designs).map(ref=>{
@@ -41,8 +41,8 @@ function indexByDesign(){
 }
 export function labHome() {
   return `<section id="lab"><div class="row"><h1>Hypothesis Lab</h1><span class="labcount">${experiments.length} investigations</span></div>
- <p>Plan a practical, record your own measurements or run an experiment on your device.</p>
- <div class="filters"><input type="search" id="findLab" aria-label="Search experiments" placeholder="Search experiments…">${control("field", subjects)}${control("grade", grades)}${control("kind", ["All methods", "Measurements", "Practice dataset", "Simulation", "Computation"])}</div>
+ <p>Choose Hands-on for a physical practical, or explore models, recorded evidence and computation.</p>
+ <div class="filters"><input type="search" id="findLab" aria-label="Search experiments" placeholder="Search experiments…">${control("field", subjects)}${control("grade", grades)}${control("kind", ["All methods", "Hands-on", "Model activity", "Records & analysis", "Raw readings", "Practice dataset", "Simulation", "Computation"])}</div>
  <details><summary>Curriculum &amp; safety notes</summary><p>Original activities linked by topic to the <a href="https://kicd.ac.ke/cbc-materials/curriculum-designs/junior-school-designs/" target="_blank" rel="noopener">KICD Junior School</a> and <a href="https://kicd.ac.ke/cbc-materials/curriculum-designs/senior-school-designs/" target="_blank" rel="noopener">Senior School</a> designs. Reader page numbers include cover pages. Grade 12 material includes drafts. Links identify the relevant design, not an official list of compulsory experiments. University activities are inspired by MIT course topics.</p><p>Work with your teacher for physical experiments. Follow your school's approved procedure and protective equipment rules. Use supplied records or the simulation for hazardous processes. Never improvise with chemicals, live circuits, specimens or flames.</p></details>
  <details id="designIndex"><summary>Browse by curriculum design and page</summary><p>One investigation can support several topics. Choose a reader page to open the notebook and its source link.</p>${indexByDesign()}</details>
  <div id="resultsCount" role="status"></div><div class="labgrid"></div></section>`;
@@ -162,7 +162,7 @@ export function mountLab(api, toast) {
         (subject === subjects[0] || e.subject === subject) &&
         (grade === grades[0] || e.refs.some((r) => level(r) === grade)) &&
         (method === "All methods" ||
-          (method === "Measurements" && e.subject !== "Computation") ||
+          method === e.format || (method === "Raw readings" && reductions[e.id]) ||
           (method === "Practice dataset" && e.example) ||
           (method === "Simulation" && e.run && e.subject !== "Computation") ||
           (method === "Computation" && e.subject === "Computation")) &&
@@ -177,7 +177,7 @@ export function mountLab(api, toast) {
     $(".labgrid").innerHTML = visible
       .map(
         (e) =>
-          `<button data-open="${e.id}" class="labcard ${e.subject}"><small>${e.subject} · ${[...new Set(e.refs.map(level))].join(", ")}</small><strong>${safe(e.title)}</strong><span>${safe(e.x)} → ${safe(e.y)}</span><b>${e.subject === "Computation" ? "Run computation" : e.run ? "Measure or simulate" : "Measure or analyse data"} ↗</b></button>`,
+          `<button data-open="${e.id}" class="labcard ${e.subject}"><small>${e.subject} · ${[...new Set(e.refs.map(level))].join(", ")}</small><strong>${safe(e.title)}</strong><span>${safe(e.x)} → ${safe(e.y)}</span><b>${safe(e.format)}${e.run && e.subject!=="Computation"?" + simulation":""} ↗</b></button>`,
       )
       .join("");
   }
@@ -212,7 +212,7 @@ export function mountLab(api, toast) {
     const methods = compute ? [modes[2]] : modes.slice(0, e.run ? 2 : 1);
     root.innerHTML = `<button class="link" id="catalog">← All experiments</button><h1>${safe(e.title)}</h1>
  <div class="refs">${e.refs.map((r, i) => source(r, i, e.pages)).join(" · ")}</div>
- <div class="labdesk"><div class="panel"><div class="eyebrow">01 · Plan</div><h3>How does ${safe(e.y)} vary with ${safe(e.x)}?</h3>
+ <div class="labdesk"><div class="panel"><div class="eyebrow">01 · ${safe(e.format)}</div><h3>How does ${safe(e.y)} vary with ${safe(e.x)}?</h3>
  <p>${safe(e.method)}</p>${compute ? "" : "<small>Only collect physical data under teacher supervision. For demonstrations, enter readings provided by your teacher.</small>"}
  <label>Hypothesis<textarea id="hypothesis" maxlength="2000" placeholder="I predict … because …"></textarea></label>
  <label>Controls and equipment<textarea id="controls" maxlength="2000" placeholder="What stays the same? How will you measure?"></textarea></label></div>
@@ -359,7 +359,7 @@ export function mountLab(api, toast) {
       $("#watch").hidden = !manual;
       reset();
       $("#model").textContent = manual
-        ? "Enter observed values. Repeat a setting to estimate variability."
+        ? (e.format==="Records & analysis"?"Use recorded evidence from class. Practice data below, where available, are fictional.":"Enter observed values. Repeat a setting to estimate variability.")
         : (compute ? "Run the algorithm on this device. " : e.model + " ") +
           "Input range " +
           e.min +

@@ -1,6 +1,6 @@
 ﻿import { readFile } from 'node:fs/promises'
 import { chromium } from "playwright";
-import { experiments } from "./public/experiments.js";
+import { experiments, reductions } from "./public/experiments.js";
 import assert from "node:assert/strict";
 process.env.PORT = "34584";
 process.env.HOST = "127.0.0.1";
@@ -18,6 +18,13 @@ try {
   await p.waitForSelector(".labcard");
   if (process.env.LAB_SCREENSHOTS)
     await p.screenshot({ path: "test-output/catalog.png" });
+  for(const method of ["Hands-on","Model activity","Records & analysis","Computation","Simulation","Practice dataset","Raw readings"]){
+    await p.selectOption("#kind",method)
+    const matching=experiments.filter(e=>method==="Raw readings"?reductions[e.id]:method==="Practice dataset"?e.example:method==="Simulation"?e.run&&e.subject!=="Computation":e.format===method)
+    assert.equal(await p.locator(".labcard").count(),matching.length,method)
+    if(method==="Hands-on")for(const subject of ["Physics","Chemistry","Biology"])assert(matching.some(e=>e.subject===subject))
+  }
+  await p.selectOption("#kind","All methods")
   const count = await p.evaluate(async () => {
     const wait = async (s) => {
       for (let i = 0; i < 150; i++) {
