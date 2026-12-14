@@ -33,3 +33,6 @@
 #lab input,#lab select{width:100%}
 @media(max-width:1020px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.filters input,.filters select{font-size:13px;padding:10px 5px}.labgrid{max-height:none;padding-right:0}.labcard{padding:16px}}
+#instrument svg{width:100%;height:auto;max-height:180px;display:block;border-radius:14px;background:#f0f6fc}
+#instrument{text-align:center}
+@media(prefers-reduced-motion:reduce){#instrument svg:has(animateTransform){display:none}}

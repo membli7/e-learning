@@ -1,4 +1,6 @@
-﻿import assert from "node:assert/strict";
+﻿import {experiments,designs,university} from './public/experiments.js'
+import {statistics} from './public/lab.js'
+import assert from "node:assert/strict";
 import { courses, names, questions, round } from "./public/course.js";
 process.env.DB_PATH = ":memory:";
 process.env.PORT = "34581";
@@ -46,6 +48,45 @@ try {
     studentCode: "students",
   });
   await peer("register", { name: "Player", password, studentCode: "students" });
+  const ids=new Set()
+  for(const e of experiments){
+    assert(!ids.has(e.id)&&/^[a-z0-9-]+$/.test(e.id),e.id)
+    ids.add(e.id)
+    assert(e.method&&e.title&&e.x&&e.y,e.id)
+    assert(e.refs.every((ref,i)=>university[ref]||designs[ref]&&Number(e.pages[i].split(':')[1])>0))
+    if(e.run){
+      assert(e.initial>=e.min&&e.initial<=e.max,e.id)
+      for(const x of [e.min,e.initial,e.max]){
+        const y=e.run(x)
+        assert(Number.isFinite(y)&&Math.abs(y)<=1e15,e.id)
+      }
+    }
+  }
+  for(const key of Object.keys(designs))assert(experiments.some(e=>e.refs.includes(key)))
+  const run=(id,x)=>experiments.find(e=>e.id===id).run(x)
+  assert.equal(run('binary',64),7)
+  assert.equal(run('linear',64),64)
+  assert.equal(run('merge',8),12)
+  assert.equal(run('insertion',8),28)
+  assert(Math.abs(run('trap',10)-1/600)<1e-12)
+  assert(run('newton',10)<1e-12)
+  assert(run('jacobi',20)<1e-8)
+  assert(run('bisection',30)<1e-8)
+  assert(run('euler',100)<run('euler',10))
+  assert(run('roundoff',18)>run('roundoff',6))
+  assert(run('pi',2000)<=4&&run('pi',2000)>=0)
+  assert(run('walk',5)>=1&&run('walk',5)<=5)
+  assert.equal(run('spring',2),4)
+  assert.equal(run('boyle',30),200)
+  assert.equal(run('joint',20),5)
+  const data={hypothesis:'Test',controls:'Same apparatus',conclusion:'Discuss results',rows:[{x:2,y:3,mode:'Measured',note:'A'},{x:2,y:5,mode:'Measured',note:'B'}]}
+  assert.deepEqual(statistics(data.rows),[{x:2,y:4,n:2,sd:Math.sqrt(2)}])
+  assert.equal((await student('notebook',{id:'spring',revision:0,data})).revision,1)
+  await student('notebook',{id:'spring',revision:0,data},400)
+  await student('notebook',{id:'spring',revision:1,data:{...data,rows:[{x:null}]}},400)
+  assert.equal((await peer('notebook',{id:'spring'})).data,null)
+  assert.deepEqual((await student('notebook',{id:'spring'})).data,data)
+  console.log(experiments.length+' investigations checked, algorithm checks and private notebooks passed')
   const target = (await student("state")).u.id;
   const subject = "French";
   const invite = {

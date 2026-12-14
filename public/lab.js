@@ -5,13 +5,13 @@ const grades=['All levels','Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','
 const subjects=['All fields','Physics','Biology','Chemistry','Computation']
 const level=r=>university[r]?'University':'Grade '+parseInt(r)
 const modes=['Measured','Simulation','Computation']
-const source=r=>university[r]?`<a href="${university[r]}" target="_blank" rel="noopener">MIT OpenCourseWare · ${{A:'Algorithms',S:'Computational thinking',N:'Numerical methods'}[r]} ↗</a>`:`<a href="https://drive.google.com/file/d/${designs[r]}/preview" target="_blank" rel="noopener">${level(r)} ${{P:'Physics',B:'Biology',C:'Chemistry',G:'General Science',I:'Integrated Science'}[r.slice(-1)]} ↗</a>`
-const control=(id,values)=>`<select id="${id}" aria-label="${values[0]}">${values.map(v=>'<option>'+v+'</option>').join('')}</select>`
+const source=(r,i,pages)=>university[r]?`<a href="${university[r]}" target="_blank" rel="noopener">MIT OpenCourseWare · ${{A:'Algorithms',S:'Computational thinking',N:'Numerical methods'}[r]} ↗</a>`:`<a href="https://drive.google.com/file/d/${designs[r]}/preview" target="_blank" rel="noopener">${level(r)} ${{P:'Physics',B:'Biology',C:'Chemistry',G:'General Science',I:'Integrated Science'}[r.slice(-1)]} · reader p. ${pages[i].split(':')[1]}${r.startsWith('12')?' (check draft status)':''} ↗</a>`
+const control=(id,values)=>`<select id="${id}" aria-label="${id==='mode'?'Data source':values[0]}">${values.map(v=>'<option>'+v+'</option>').join('')}</select>`
 export function labHome(){
  return `<section id="lab"><div class="row"><h1>Hypothesis Lab</h1><span class="labcount">${experiments.length} investigations</span></div>
  <p>Plan a practical, record your own measurements or run an experiment on your device.</p>
  <div class="filters"><input type="search" id="findLab" aria-label="Search experiments" placeholder="Search experiments…">${control('field',subjects)}${control('grade',grades)}${control('kind',['All methods','Measurements','Simulation','Computation'])}</div>
- <details><summary>Curriculum &amp; safety notes</summary><p>Original activities linked by topic to KICD designs. Grade 12 material includes drafts. Links identify the relevant design, not an official list of compulsory experiments. University activities are inspired by MIT course topics.</p><p>Work with your teacher for physical experiments. Follow your school's approved procedure and protective equipment rules. Use supplied records or the simulation for hazardous processes. Never improvise with chemicals, live circuits, specimens or flames.</p></details>
+ <details><summary>Curriculum &amp; safety notes</summary><p>Original activities linked by topic to the <a href="https://kicd.ac.ke/cbc-materials/curriculum-designs/junior-school-designs/" target="_blank" rel="noopener">KICD Junior School</a> and <a href="https://kicd.ac.ke/cbc-materials/curriculum-designs/senior-school-designs/" target="_blank" rel="noopener">Senior School</a> designs. Reader page numbers include cover pages. Grade 12 material includes drafts. Links identify the relevant design, not an official list of compulsory experiments. University activities are inspired by MIT course topics.</p><p>Work with your teacher for physical experiments. Follow your school's approved procedure and protective equipment rules. Use supplied records or the simulation for hazardous processes. Never improvise with chemicals, live circuits, specimens or flames.</p></details>
  <div id="resultsCount" role="status"></div><div class="labgrid"></div></section>`
 }
 export function statistics(rows){
@@ -29,7 +29,7 @@ function plot(rows,e){
  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
  const project=(v,a,b)=>a===b?.5:(v-a)/(b-a)
  const coords=pts.map(p=>[85+410*project(p.x,x0,x1),185-150*project(p.y,y0,y1)])
- const chart=pts.length<2?'':`<svg class="graph" viewBox="0 0 560 236" role="img" aria-label="Mean ${safe(e.y)} against ${safe(e.x)}"><path d="M85 25v160h420" stroke="#94a3b8" fill="none"/>
+ const chart=pts.length<2||e.category?'':`<svg class="graph" viewBox="0 0 560 236" role="img" aria-label="Mean ${safe(e.y)} against ${safe(e.x)}"><path d="M85 25v160h420" stroke="#94a3b8" fill="none"/>
  <text x="85" y="16">${safe(e.y)}</text>
  ${[0,.5,1].map(f=>`<text x="79" y="${190-f*150}" text-anchor="end">${fmt(y0+(y1-y0)*f)}</text><text x="${85+410*f}" y="205" text-anchor="middle">${fmt(x0+(x1-x0)*f)}</text>`).join('')}
  <text x="290" y="230" text-anchor="middle">${safe(e.x)}</text>
@@ -81,7 +81,7 @@ export function mountLab(api,toast){
  const compute=e.subject==='Computation'
  const methods=compute?[modes[2]]:modes.slice(0,e.run?2:1)
  root.innerHTML=`<button class="link" id="catalog">← All experiments</button><h1>${safe(e.title)}</h1>
- <div class="refs">${e.refs.map(source).join(' · ')}</div>
+ <div class="refs">${e.refs.map((r,i)=>source(r,i,e.pages)).join(' · ')}</div>
  <div class="labdesk"><div class="panel"><div class="eyebrow">01 · Plan</div><h3>How does ${safe(e.x.toLowerCase())} affect ${safe(e.y.toLowerCase())}?</h3>
  <p>${safe(e.method)}</p>${compute?'':'<small>Only collect physical data under teacher supervision. For demonstrations, enter readings provided by your teacher.</small>'}
  <label>Hypothesis<textarea id="hypothesis" maxlength="2000" placeholder="I predict … because …"></textarea></label>
@@ -91,9 +91,9 @@ export function mountLab(api,toast){
  <div class="inputs"><label>${safe(e.x)}<input type="number" step="any" id="x" required></label>
  <label id="manual">${safe(e.y)}<input type="number" step="any" id="y" required></label></div>
  <label>Observation<input id="note" maxlength="240" placeholder="Colour, conditions or anomalies"></label>
- <button class="primary" id="recordLab"></button><p id="latest" role="status"></p></div></div>
+ <button class="primary" id="recordLab"></button><p id="latest" role="status"></p><div id="instrument"></div></div></div>
  <div class="panel"><div class="row"><div class="eyebrow">03 · Results & analysis</div><button class="outline" id="exportLab">Export CSV</button></div>
- <div id="readings"></div><label>Conclusion and limitations<textarea id="conclusionLab" maxlength="2000" placeholder="Use numbers from your trials. Does the evidence support your hypothesis? What could affect your results?"></textarea></label>
+ <div id="readings"></div><p>Use the spread of repeats to judge precision. Sample SD needs at least two readings at the same setting. Compare each data source separately.</p><label>Conclusion and limitations<textarea id="conclusionLab" maxlength="2000" placeholder="Use numbers from your trials. Does the evidence support your hypothesis? What could affect your results?"></textarea></label>
  <footer><button id="saveLab" class="primary">Save notebook</button> <small id="statusLab" role="status"></small></footer></div>`
  scrollTo(0,0)
  let dirty=false,busy=false,version=0
@@ -127,9 +127,9 @@ export function mountLab(api,toast){
  $('#manual').hidden=!manual
  $('#model').textContent=manual?'Enter observed values. Repeat a setting to estimate variability.':(compute?'Run the algorithm on this device. ':e.model+' ')+ 'Input range '+e.min+' to '+e.max+'.'
  $('#x').value=manual?'':e.initial
- $('#x').step=compute?'1':'any'
+ $('#x').step=!manual&&e.integer?'1':'any'
  $('#x').min=manual?-1e15:e.min;$('#x').max=manual?1e15:e.max
- $('#y').value='';$('#latest').textContent=''
+ $('#y').value='';$('#latest').textContent='';$('#instrument').innerHTML=''
  $('#recordLab').textContent=manual?'Record measurement':compute?'Run computation':'Run simulation'
  }
  $('#mode').onchange=mode;mode()
@@ -152,11 +152,35 @@ export function mountLab(api,toast){
  const x=$('#x').valueAsNumber,y=mode===modes[0]?$('#y').valueAsNumber:e.run(x)
  if(!Number.isFinite(y)||Math.abs(y)>1e15)return toast('Check your reading.')
  data.rows.push({mode,x,y,note:$('#note').value})
- $('#latest').textContent=e.y+' = '+fmt(y)
+ $('#latest').textContent=e.y+' = '+fmt(y);$('#instrument').innerHTML=mode==='Simulation'?apparatus(e.id,x,y):''
  $('#note').value='';$('#y').value=''
  changed();display();save()
  }
  display()
  }
 }
-
+function apparatus(id,x,y){
+ let shape=''
+ const label=(x,y,t)=>`<text x="${x}" y="${y}" fill="#204366" font-size="12" text-anchor="middle">${t}</text>`
+ const liquid=(x,width,height,colour='#70cfdb')=>`<rect x="${x}" y="${145-height}" width="${width}" height="${height}" fill="${colour}"/><path d="M${x} 15V145h${width}V15" fill="none" stroke="#386183" stroke-width="3"/>`
+ if(id==='spring'){
+ const extension=48+9*y
+ shape=`<path d="M90 14H210M150 14 ${Array.from({length:12},(_,i)=>'L'+(i%2?161:139)+' '+(14+(i+1)*extension/12)).join(' ')}L150 ${20+extension}" stroke="#366095" stroke-width="3" fill="none"/><rect x="128" y="${extension+20}" width="44" height="20" rx="5" fill="#fc8846"/>`+label(225,extension+20,fmt(x)+' N')
+ }
+ if(id==='pendulum'){
+ const len=25+.5*x
+ shape=`<path d="M90 14H210" stroke="#325a80" stroke-width="4"/><g><animateTransform attributeName="transform" type="rotate" values="-7 150 14;7 150 14;-7 150 14" dur="${y}s" calcMode="spline" keyTimes="0;0.5;1" keySplines=".42 0 .58 1;.42 0 .58 1" repeatCount="indefinite"/><path d="M150 14v${len}" stroke="#345c82" stroke-width="2"/><circle cx="150" cy="${14+len}" r="10" fill="#f6793e"/></g>`+label(217,45,x+' cm')
+ }
+ if(id==='snell'){
+ const pos=a=>[72*Math.sin(a*Math.PI/180),72*Math.cos(a*Math.PI/180)]
+ const [dx,dy]=pos(x),[rx,ry]=pos(y)
+ shape=`<rect x="0" y="80" width="300" height="80" fill="#b1e1ea"/><path d="M150 0V160" stroke="#376988" stroke-dasharray="4 4"/><path d="M${150-dx} ${80-dy}L150 80l${rx} ${ry}" stroke="#da4c22" stroke-width="3" fill="none"/>`+label(50,25,'Air')+label(50,135,'Glass')
+ }
+ if(id==='boyle')shape=liquid(99,102,x,'#ffdfaa')+`<path d="M99 ${145-x}h102" stroke="#386183" stroke-width="9"/>`+label(150,163,fmt(x)+' mL')
+ if(id==='titration')shape=liquid(57,55,116-2*y)+liquid(167,85,x*1.8,'#ffc3b6')+label(84,164,'Base')+label(208,164,'Acid aliquot')
+ if(id==='waterpressure')shape=liquid(50,200,110)+`<path stroke="#1a5360" stroke-width="3" d="M150 10V${35+x}"/><circle fill="#f87a40" cx="150" cy="${35+x}" r="7"/>`
+ if(id==='ohm')shape=`<path fill="none" stroke="#386183" stroke-width="3" d="M70 80V35H230V130H70V94M50 80h40M59 94h22"/><circle cx="230" cy="85" r="22" fill="white" stroke="#386183" stroke-width="3"/><rect x="115" y="22" width="70" height="26" rx="5" fill="#ffcb89"/>`+label(150,39,'100 Ω')+label(230,89,fmt(y)+' mA')+label(34,65,fmt(x)+' V')
+ if(id==='decay')shape=Array.from({length:100},(_,i)=>`<circle cx="${87+i%10*14}" cy="${18+Math.floor(i/10)*14}" r="5" fill="${i<y?'#16887c':'#d4dfea'}"/>`).join('')
+ if(id==='traits'||id==='isotopes')shape=`<rect x="20" y="58" width="260" height="35" fill="#ffbe79"/><rect x="20" y="58" width="${2.6*(id==='traits'?y:x)}" height="35" fill="#418ab0"/>`+label(150,120,id==='traits'?'Blue · dominant phenotype':'Blue · isotope 37')
+ return shape?`<svg viewBox="0 0 300 175" role="img" aria-label="Schematic of this simulated trial">${shape}</svg><small>Simulation diagram · schematic</small>`:''
+}

@@ -262,3 +262,154 @@ eye|12B:30 11G:24|Eye accommodation model|Target distance (cm)|Lens power (D)|Us
 joint|12B:33 12G:22|Levers in the arm|Load distance (cm)|Muscle force (N)|Use a hinged model forearm with a 4 cm effort arm and a 1 N load. Change load distance from the pivot. Compare measured effort with the moments prediction.
 `)
 
+field('Physics',`
+series|7I:42 10P:48|Series and parallel lamps|Number of lamps|Total current (mA)|Use readings from an approved low-voltage circuit simulator. Record current with equal lamps in series. Repeat the comparison in parallel and note differences in brightness.
+massweight|7I:17|Mass and weight|Mass (g)|Weight (N)|Zero a classroom spring balance. Compare known small masses weighed on a digital balance with the corresponding force readings. Compare the slope in kilograms with local gravity.
+torque|10P:28|Turning effect of a couple|Force separation (m)|Torque (N m)|Apply two equal opposite forces on a classroom turning disc using its gauges. Vary their perpendicular separation and compare torque at a fixed force of 2 N.
+internal|10P:48|EMF and internal resistance|Load current (A)|Terminal voltage (V)|Use recorded voltage and current pairs for a cell under different rated loads. Estimate the open-circuit voltage from the intercept and the internal resistance from the negative slope.
+doppler|10P:37|Doppler shift in sound|Source speed toward listener (m/s)|Observed frequency (Hz)|Use simulated sound waves for a moving 440 Hz source and stationary listener. Compare the spacing of arriving wavefronts. Assume sound speed of 343 m/s.
+shield|10P:41 12C:25|Radiation attenuation|Shield thickness (mm)|Corrected counts per minute|Use a virtual detector. Compare predicted counts after successive layers and find the half-value thickness. Use no physical sources.
+diverging|12P:27|Diverging lens image|Object distance (cm)|Signed image distance (cm)|Use a virtual ray diagram for a lens with focal length −10 cm. Trace extensions of outgoing rays and identify the virtual image. Compare with the converging lens trial.
+thermal|11P:30|Thermionic emission|Cathode temperature (K)|Current density (A/m²)|Use simulation only. Compare emission from a model surface of work function 4.5 eV. Plot the change with absolute temperature and note the scale of variation.
+coulomb|11P:33|Electrostatic force|Charge separation (cm)|Force magnitude (N)|Use two virtual 1 µC charges. Double the separation repeatedly. Compare force ratios and note how changing a sign affects direction.
+charging|11P:34|Capacitor charging|Elapsed time (s)|Voltage (V)|Use a 5 V virtual source and an initially uncharged capacitor with time constant 2 s. Compare with discharge at the same times.
+rectifier|11P:38|Half-wave rectification|Time (ms)|Output voltage (V)|Read virtual traces of a 50 Hz sine input of peak 5 V and an ideal diode. Identify the conducting half-cycle. Use simulations only.
+magnetise|10G:54 11P:35|Magnetisation and retention|Strokes|Clips attracted|Observe teacher demonstrations using soft iron and steel samples of equal size. Compare the number of tiny clips attracted before and after removing the magnet. Record retention.
+heating|11G:43|Heating effect of current|Current (A)|Energy transferred (J)|Use a virtual fixed 10 Ω resistor over 30 seconds. Compare energy transfer for several currents with current squared. Do not heat physical wires.
+generator|12P:36|Alternating generator|Rotations per second|Peak voltage (V)|Compare simulated output traces at constant field and coil area. Record peak amplitude and count cycles in one second. Note alternating polarity.
+wiring|12P:38 12G:47|Domestic wiring diagram|Active appliances|Total power (W)|Use a virtual diagram of identical parallel 60 W lamps. Switch branches on independently. Compare the total with a series model. No work on actual wiring.
+`)
+field('Chemistry',`
+sieve|7I:21|Sieving mixtures|Mesh opening (mm)|Mass passing (g)|Separate a dry mixture of clean coarse sand and gravel in labelled sieves. Use equal initial portions. Weigh the fraction passing each mesh and compare with retained mass.
+magsep|7I:40|Magnetic separation|Pass number|Steel clips recovered|Mix steel and plastic clips. Pass a covered classroom magnet over the mixture at a constant gap. Count the total recovered after each pass and identify remaining material.
+settle|7I:20|Settling and decantation|Settling time (min)|Clear layer depth (mm)|Use equal amounts of clean sand and water in a transparent cup. Mark the clear layer at regular times. Compare final clarity before and after gently pouring off the top layer.
+fraction|7I:20|Fractional distillation|Distillate collected (mL)|Vapour temperature (°C)|Read a recorded fractional distillation trace. Identify plateaus and relate each to a reference boiling range. No heating or handling of distillates.
+melting|8I:16|Impurities and melting point|Impurity fraction (%)|Melting onset (°C)|Compare teacher-supplied cooling curves for pure and impure samples of the same material. Record onset and range. Distinguish a plateau from a sloping transition.
+hydration|12C:18|Hydration energy cycle|Amount (mol)|Heat of hydration (kJ)|Use paired dissolution heat records for hydrated and anhydrous forms. Subtract signed heats on the same mole basis. Check that the indirect path balances.
+`)
+field('Biology',`
+stomata|10B:31|Sites of plant gas exchange|Tissue code|Visible openings per cm²|Use calibrated photos of leaf surfaces and stem lenticels. Count openings within equal areas and explain structural differences.
+plantwaste|11B:33|Excretion in plants|Observation day|Leaves shed|Use time-lapse records of marked trees. Count newly shed leaves daily and record signs of other waste products from images. Discuss alternative explanations for leaf loss.
+meiosis|11B:22 12G:15|Mitosis versus meiosis|Division number|Chromosomes per daughter cell|Use paired coloured counters to represent three chromosome pairs. Trace one mitotic and two meiotic divisions. Count chromosomes per cell and compare daughter cell numbers.
+animal|10B:41 11G:15|Respiratory surfaces|Image code|Surface length (mm)|Trace folded gill or lung surfaces on calibrated diagrams with string. Compare boundary lengths across equal-width fields. Identify adaptations for diffusion.
+nastic|12B:23|Nastic response|Time after stimulus (s)|Leaf angle (°)|Read time-lapse photographs of a responsive plant. Measure the angle between leaflets before and after the event. Compare with a directional growth response.
+sense|12B:30 11G:24|Visual blind spot model|Viewing distance (cm)|Blind spot offset (cm)|Use a classroom visual-field chart with a fixed cross and movable dot. At each distance record the offset at which a dot disappears during steady fixation. Compare ratios. This is a perception demonstration.
+`)
+function model(id,min,max,initial,model,run){
+ const e=experiments.find(e=>e.id===id)
+ Object.assign(e,{min,max,initial,model,run})
+}
+model('spring',0,4,1,'Ideal spring with stiffness 50 N/m. Extension = force ÷ stiffness.',x=>2*x)
+model('waterpressure',0,100,10,'Fresh water, ρ = 1000 kg/m³. Gauge pressure = ρgh.',x=>98.1*x)
+model('massweight',0,500,100,'Weight = mass in kilograms × 9.81 m/s².',x=>.00981*x)
+model('motion',0,10,2,'Cart travels at a constant 2 m/s from zero.',x=>2*x)
+model('gravity',0,1,.3,'From rest with no drag. Distance = ½gt².',x=>4.905*x*x)
+model('pascal',0,10,2,'Ideal incompressible fluid and a 3 to 1 area ratio.',x=>3*x)
+model('moments',0,45,10,'Equal opposing moments with a 2 N counterweight and a 1 N load.',x=>x/2)
+model('pulley',1,8,2,'Frictionless supports share a 4 N load equally.',x=>4/x)
+model('torque',0,1,.2,'Couple moment = force × separation.',x=>2*x)
+model('decay',0,12,1,'Independent coin tosses for 100 starting counters. Whole rounds only.',x=>Array.from({length:100},()=>Number(Math.random()<2**-x)).reduce((a,b)=>a+b,0))
+model('shield',0,50,10,'Ideal attenuation with 1000 initial counts per minute and 5 mm half-value thickness.',x=>1000*2**(-x/5))
+model('standing',1,10,2,'Fixed ends, 1 m string and 80 m/s wave speed. Use whole modes.',x=>40*x)
+model('echo',1,100,20,'Round trip through air at 343 m/s.',x=>2000*x/343)
+model('ohm',0,3,1,'100 Ω fixed resistor, I = V/R in amperes.',x=>10*x)
+model('network',1,10,2,'Equal 100 Ω resistors in parallel. Use whole counts.',x=>100/x)
+model('bridge',1,99,50,'Balanced ratio R / 10 = L / (100 − L).',x=>10*x/(100-x))
+model('internal',0,.5,.1,'Ideal EMF 1.5 V, internal resistance 0.6 Ω.',x=>1.5-.6*x)
+model('doppler',0,60,20,'Approaching subsonic source. Frequency = 440 × 343 / (343 − speed).',x=>440*343/(343-x))
+model('orbit',.1,40,1,'Circular orbits around one solar mass. T² = r³.',x=>x**1.5)
+model('flow',1,10,3,'Incompressible flow of 60 cm³/s.',x=>60/x)
+model('bernoulli',0,10,2,'Ideal horizontal flow with water density 1000 kg/m³.',x=>500*x*x)
+model('trajectory',0,1.2,.4,'Initial upward speed 6 m/s. Ignore drag and measure height relative to release.',x=>6*x-4.905*x*x)
+model('snell',0,89,30,'Air into glass of index 1.5. Apply Snell’s law.',x=>Math.asin(Math.sin(x*Math.PI/180)/1.5)*180/Math.PI)
+model('depth',1,50,10,'Near normal viewing in water with index 4/3.',x=>.75*x)
+model('signal',.1,50,10,'Frequency = 1 / period in seconds.',x=>1000/x)
+model('thermal',1000,2800,2000,'Richardson model with A = 1.2 × 10⁶ A m⁻² K⁻².',x=>1.2e6*x*x*Math.exp(-4.5/(8.617333e-5*x)))
+model('capacitor',0,14,2,'Exponential discharge with time constant 2 s.',x=>5*Math.exp(-x/2))
+model('charging',0,14,2,'Exponential charging towards 5 V.',x=>5*(1-Math.exp(-x/2)))
+model('capnet',1,12,2,'Series capacitors, each 10 µF. Use whole counts.',x=>10/x)
+model('coulomb',1,100,10,'Coulomb law in vacuum. k ≈ 8.99 × 10⁹.',x=>89.9/x**2)
+model('rectifier',0,60,5,'Ideal diode with no forward drop.',x=>Math.max(0,5*Math.sin(Math.PI*x/10)))
+model('motor',0,2,.5,'F = BIL for B = 0.3 T and length 0.1 m.',x=>.03*x)
+model('dynamics',0,12,4,'Net force divided by mass 2 kg.',x=>x/2)
+model('momentum',-5,5,1,'Closed cart system with no external impulse.',x=>x)
+model('inertia',.5,5,1,'Impulse of 2 N s with constant mass.',x=>2/x)
+model('reaction',-5,5,2,'Equal and opposite forces in one dimension.',x=>-x)
+model('friction',1,20,5,'Sliding friction on a level surface with coefficient 0.35.',x=>.35*x)
+model('circular',0,5,2,'Radial force = mass × speed² / radius.',x=>.4*x*x)
+model('pendulum',10,200,50,'Small swing period = 2π√(length / g) with length in metres.',x=>2*Math.PI*Math.sqrt(x/981))
+model('float',1,1.2,1,'Block density 0.8 g/mL and uniform cross-section.',x=>.8/x)
+model('buoyancy',0,500,100,'Upthrust equals weight of fresh water displaced.',x=>.00981*x)
+model('heat',0,10000,4180,'Ignore heat losses and container heat capacity. Specific heat 4.18 J/g°C.',x=>x/418)
+model('latent',0,50,10,'Pure ice at 0 °C, latent heat 334 J/g.',x=>334*x)
+model('lens',11,100,20,'Thin converging lens with focal length 10 cm.',x=>10*x/(x-10))
+model('diverging',1,100,20,'Thin diverging lens with focal length −10 cm.',x=>-10*x/(x+10))
+model('mirror',11,100,20,'Paraxial rays and concave mirror of focal length 10 cm.',x=>10*x/(x-10))
+model('photo',1,20,6,'Photon energy minus work function. Zero below threshold denotes no emission.',x=>Math.max(0,.41356677*x-2))
+model('transformer',1,300,50,'Ideal transformer with no losses.',x=>.02*x)
+model('self',0,100,20,'Magnitude of induced EMF with mutual inductance 0.05 H.',x=>.05*x)
+model('powerbill',0,24,3,'A steady 60 W load for the selected duration.',x=>.06*x)
+model('heating',0,1,.5,'Energy = I²Rt.',x=>300*x*x)
+model('generator',0,50,5,'Peak EMF = 2πfNBA, NBA = 0.05 Wb-turn.',x=>.1*Math.PI*x)
+model('wiring',1,10,2,'Constant voltage and equal parallel loads. Use whole counts.',x=>60*x)
+model('isotopes',0,100,25,'Weighted mean using nominal isotope masses.',x=>35+.02*x)
+model('ionic',1,25,3,'Neutral formula units with two negative charges per calcium ion.',x=>2*x)
+model('mole',0,10,1,'Assume a final volume of 0.25 L.',x=>x/(58.44*.25))
+model('titration',1,50,25,'Equivalence with a one-to-one reaction. Compare moles, not volumes.',x=>.8*x)
+model('boyle',30,120,60,'Ideal gas, PV = 6000 kPa mL.',x=>6000/x)
+model('charles',150,600,300,'Ideal gas with constant V/T of 1 mL/K.',x=>x)
+model('pressurelaw',150,600,300,'Ideal gas with constant P/T of 1/3 kPa/K.',x=>x/3)
+model('gasdiffusion',2,150,32,'Graham’s ideal effusion law used as a comparison model.',x=>Math.sqrt(28/x))
+model('rates',0,2,.5,'First-order loss with rate constant 0.03 s⁻¹.',x=>.03*x)
+model('equilibrium',0,5,1,'One-to-one conversion, closed system with constant volume.',x=>.75*x)
+model('organic',1,20,5,'Straight-chain saturated alkanes. Whole carbon counts only.',x=>2*x+2)
+model('enthalpy',0,.1,.02,'Ideal strong acid and strong base, 57 kJ released per mol.',x=>57*x)
+model('electrolysis',0,10000,1000,'Ideal copper deposition with 100% efficiency and 2 electrons per copper ion.',x=>63.546*x/(2*96485))
+model('scale',40,400,100,'A microscope with field number 18 mm and a 10× eyepiece.',x=>180/x)
+model('cellsize',1,50,10,'A calibrated field 500 µm wide.',x=>500/x)
+model('diffusion',0,600,60,'Ideal two-dimensional diffusion. RMS radius √(4Dt) with example D = 0.001 mm²/s. A visible colour boundary is only a proxy.',x=>Math.sqrt(.004*x))
+model('circulation',40,160,70,'Fixed 70 mL stroke volume, ideal pump.',x=>70*x)
+model('traits',1,10000,100,'Independent model offspring with dominant probability 0.75. Use whole counts.',x=>{let n=0;for(let i=0;i<x;i++)if(Math.random()<.75)n++;return 100*n/x})
+model('eye',10,200,25,'Thin lens power = reciprocal target distance plus reciprocal retinal distance in metres.',x=>50+100/x)
+model('joint',1,40,20,'Massless horizontal lever, perpendicular forces.',x=>x/4)
+const integers=new Set('decay standing network capnet wiring ionic organic cellsize traits transformer'.split(' '))
+for(const e of experiments)e.integer=e.subject==='Computation'||integers.has(e.id)
+
+field('Biology',`
+transect|11B:16 12G:12|Vegetation along a transect|Distance along tape (m)|Ground cover (%)|In an approved area, lay a tape across a light gradient. At regular intervals use a gridded quadrat. Count squares at least half covered by the same plant type. Record shade and moisture as possible confounders.
+herbarium|10B:17 11B:21|Photographic herbarium|Plant code|Vein count|Build a photographic collection with a scale. Compare leaves at similar maturity, count main lateral veins on one side, and record margins and habitat. Use an identification key to check names.
+apical|11B:30|Apical dominance|Day|Side shoots|Use paired dated images of intact and previously pruned plants. Count growing side shoots on matched stems. Record which group each observation comes from and compare changes from day zero.
+rootpressure|10B:29 11B:33|Guttation and root pressure|Time after dawn (min)|Droplets at leaf edges|Count separate droplets along the same marked section of leaf margin in timed photographs. Compare with droplets on non-living surfaces and distinguish guttation from dew.
+stages|11B:29 10G:26|Epigeal and hypogeal emergence|Day|Cotyledon height (mm)|Compare time-lapse images of two seed types with a fixed ground line. Score heights below the line as negative. Identify which segment elongates in each sequence.
+taxis|12B:28|Directional responses in animals|Time (s)|Animals in lit half (%)|Use classroom video of an animal choice chamber. Count individuals in each half at regular times and note whether a light switch changes the distribution. Do not handle animals.
+ear|12B:30 11G:24|Vibration and the ear|Source distance (cm)|Sound level (dB)|Use a quiet fixed speaker and a classroom sound meter. Keep orientation and background constant. Compare changes as distance doubles. Use a model to trace the path to the inner ear.
+support|12B:25|Plant support structures|Stem code|Bending angle (°)|Use teacher-provided stem photographs with the same small applied load. Measure deflection from vertical and compare tissue patterns in matching stem sections.
+heartpath|10B:38 11G:14|Comparative anatomy of the heart|Animal group code|Heart chambers|Use labelled classroom diagrams of fish, amphibian and mammalian circulation. Count chambers and trace the paths to respiratory surfaces and body. Explain any mixing.
+lungmodel|10B:41 11G:16|Respiratory system models|Rib cage model width (cm)|Enclosed volume (cm³)|Compare scale models of inhalation and exhalation. Use measured dimensions to estimate volume by approximating each chest as a cylinder. Discuss diaphragm movement.
+`)
+field('Chemistry',`
+saltprep|10C:35 11C:16|Soluble salt preparation evidence|Theoretical yield (g)|Dry crystals (g)|Compare supervised class records from direct combination and acid reactions. Identify separation and crystallisation stages on a flow chart. Calculate percentage yield for each route using supplied masses.
+precipitate|10C:36 11C:16|Precipitation and insoluble salts|Limiting amount (mmol)|Dry precipitate (g)|Use teacher-provided precipitation data. Subtract dry filter mass from combined mass. Compare recovered mass per millimole and explain why the filtrate is excluded.
+redox|11C:12 12C:21|Redox titration records|Aliquot (mL)|Titre (mL)|Use an instructor-supplied redox titration table with half-equations. Compare repeated endpoint volumes. Balance electrons and use the mole ratio to infer the unknown concentration.
+temprate|10G:43 11C:21|Reaction rate and temperature|Temperature (°C)|Endpoint time (s)|Use teacher-recorded trials for one reaction at a fixed concentration. Compare the reciprocal of time to a common endpoint. Record whether the same catalyst was present.
+catalyst|10G:43 11C:21|Catalysts and reaction rates|Catalyst mass (g)|Initial rate (mL/s)|Compare supplied gas volume curves at constant temperature and reactant amount. Estimate first-interval slopes. Include the uncatalysed control and compare final volumes.
+soap|12C:33 12G:34|Detergent preparation and recovery|Starting batch mass (g)|Product mass (g)|Use a teacher demonstration record. Compare quantities before and after separation and drying. Explain changes in mass. Compare product behaviour with a soapless detergent using supplied samples of results.
+gasratio|11C:19|Combining gas volumes|Starting volume (mL)|Product volume (mL)|Use molecule cards for a supplied balanced gas reaction. Count products for different starting amounts at the same temperature and pressure, with the other reactant in excess.
+half|12C:25 10P:41|Half-life from background-corrected data|Elapsed time (min)|Net count rate per min|Use virtual detector readings with background subtracted. Find the intervals over which the rate halves independently of the starting time. Work with simulated data only.
+`)
+field('Physics',`
+sound|9I:33|Pitch of a vibrating ruler|Overhang (cm)|Frequency (Hz)|Use a flexible plastic ruler held securely at a desk edge. Gently displace the free end and use a classroom frequency meter. Keep the ruler and starting displacement the same.
+solar|8I:28|Light to electrical energy|Light level (lux)|Output voltage (V)|Compare a miniature classroom solar cell at different daylight intensities with the same load. Record the voltage using an approved meter and note shading.
+expansionwater|10P:25|Thermal expansion of liquids|Temperature change (°C)|Liquid level change (mm)|Read a teacher demonstration with a graduated expansion tube. Compare liquids of equal starting volume at the same temperature changes. Account for expansion of the vessel.
+incline|11P:17|Acceleration on an incline|Inclination angle (°)|Acceleration (m/s²)|Use recorded travel times from rest over a known distance down a short ramp. Calculate twice the distance divided by time squared. Compare with the ideal frictionless model.
+optic|11P:25|Refraction and critical angle|Refractive index|Critical angle (°)|Read the last transmitted ray in a simulated dense-to-air boundary. Compare different transparent media and test the reciprocal sine relationship.
+capacitorarea|11P:34|Parallel plate capacitance|Plate overlap (cm²)|Capacitance (pF)|Use a virtual air-gap capacitor with fixed 1 mm separation. Change overlap while holding the gap constant and compare capacitance per unit area.
+thermalpower|11G:43|Heating and resistance|Resistance (Ω)|Power (W)|Use a virtual circuit supplying a fixed 0.2 A. Compare power dissipation for different resistors with the heating effect experiment at fixed resistance.
+`)
+model('incline',0,45,15,'No friction. Acceleration is g sin θ.',x=>9.81*Math.sin(x*Math.PI/180))
+model('optic',1.01,2.5,1.5,'Light travels into air with refractive index 1.',x=>Math.asin(1/x)*180/Math.PI)
+model('capacitorarea',1,100,20,'Neglect fringing fields. C = ε₀A/d.',x=>.8854*x)
+model('thermalpower',1,100,20,'Electrical power = I²R.',x=>.04*x)
+model('half',0,60,5,'Expected count rate for a half-life of 10 minutes.',x=>800*2**(-x/10))
+experiments.sort((a,b)=>(parseInt(a.refs[0])||13)-(parseInt(b.refs[0])||13))
+

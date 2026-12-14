@@ -136,7 +136,7 @@ function hero() {
  ${btn("learn:" + names.indexOf(n) + ":" + i, (progress(n).length ? "Continue lesson" : "Start lesson") + icon("arrow-right"))}</div></section>`;
 }
 function cards() {
-  return `<div class="row subhead"><h2>${page === 0 ? "My subjects" : page === 2 ? "Choose a science" : "All subjects"}</h2>${page === 0 ? btn("page:1", "View all " + icon("arrow-right"), "link") : ""}</div>
+  return `<div class="row subhead"><h2>${page === 0 ? "My subjects" : page === 2 ? "More science lessons" : "All subjects"}</h2>${page === 0 ? btn("page:1", "View all " + icon("arrow-right"), "link") : ""}</div>
  ${page === 2 ? "" : `<div class="chips">${["All", "Languages", "Sciences", "Mathematics"].map((g) => btn("filter:" + g, g, g === group ? "chosen" : "")).join("")}</div>`}
  <section class="grid">${names
    .filter((n) => group === "All" || courses[n].group === group)
