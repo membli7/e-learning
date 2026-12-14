@@ -36,3 +36,8 @@
 #instrument svg{width:100%;height:auto;max-height:180px;display:block;border-radius:14px;background:#f0f6fc}
 #instrument{text-align:center}
 @media(prefers-reduced-motion:reduce){#instrument svg:has(animateTransform){display:none}}
+.practiceSet{background:#e7f3ff;border-radius:15px;margin:0 0 18px;padding:18px!important}
+.practiceSet table{background:white}
+#watch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#seconds{font-size:18px;font-variant-numeric:tabular-nums}
+#watch .outline{font-size:13px;padding:8px 12px;min-height:36px}

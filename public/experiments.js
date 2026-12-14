@@ -413,3 +413,167 @@ model('thermalpower',1,100,20,'Electrical power = I²R.',x=>.04*x)
 model('half',0,60,5,'Expected count rate for a half-life of 10 minutes.',x=>800*2**(-x/10))
 experiments.sort((a,b)=>(parseInt(a.refs[0])||13)-(parseInt(b.refs[0])||13))
 
+// Small invented classroom datasets for analysis practice, never inserted into measured trials.
+const examples=`
+cells|1 plant, 2 animal. Compare the counts of visible walls out of 10 cells.|1:90 1:100 2:0 2:0
+osmosis|Same size strips and duration. Estimate the salt concentration giving no net change.|0:9 0.5:5 1:1 1.5:-3 2:-7
+leaf|1 sun, 2 shade. Do the ranges overlap?|1:17 1:21 1:23 2:22 2:28 2:30
+starch|Equal leaf areas and light intensity. Compare darkness with prolonged illumination.|0:0 2:15 4:58 6:76
+chlorophyll|Equal light exposure, different green fractions. What would a dark control show?|0:0 25:21 50:42 75:68 100:93
+co2plant|Same light exposure. Check whether equal increases in concentration give equal changes in area.|100:8 300:27 500:47 700:55
+teeth|1 browsing model, 2 predator model. Compare grinding teeth per jaw.|1:12 2:8
+food|Codes 1 to 3 represent three labels. Observed positives were starch, then protein and fat, then reducing sugar. Which tests were negative?|1:1 2:2 3:1
+enzyme|Same endpoint and pH. Locate the shortest time. Do not extrapolate beyond the observations.|10:92 20:54 30:31 40:23 50:65
+vascular|1 ring arrangement, 2 scattered. Consider differences within each sample type.|1:8 1:9 2:18 2:24
+girdle|Differences measured above minus below. What baseline should an intact stem provide?|0:0 5:0.5 10:1.1 15:2
+respiration|Gas displacement series. What is the change per minute in the first and last intervals?|0:0 5:6 10:11 15:14
+breathing|Check for proportional change as the membrane is displaced.|0:1 1:2 2:2.8 3:3.1
+rq|Two sets of paired volume readings. Compare the first two ratios with the final two.|10:10 15:15 20:14 30:21
+germination|Twenty seeds recorded in a well-watered tray. Calculate how many seeds had emerged on day four.|0:0 2:10 4:55 6:85 8:90
+boil|Fixed pressure. Estimate the temperature difference between water and the highest concentration.|0:100 10:100.16 20:100.33 30:100.5
+fire|Recorded times for covers of equal shape. Identify one reason these times would vary across trials.|100:3 200:6 300:8 400:10
+rust|Image scores from one humid environment. Choose a suitable dry control.|0:0 2:5 4:14 6:30
+bond|1 distilled water, 2 sugar solution, 3 table salt solution. Which contains most mobile ions?|1:2 2:5 3:1200
+indicator|1 water, 2 diluted food vinegar, 3 baking soda solution. Match each to an acid, base or neutral sample.|1:7 2:3 3:8
+rate|Matched tablet masses in identical open cups. Compare whole and divided tablets.|1:90 2:63 4:46 8:32
+circuit|0 open, 1 closed. Compare the measured current with the lamp state.|0:0 1:81 0:0 1:80
+slinky|Read transit times for a wave pulse. Convert the gradient to speed.|0:0 1:0.25 2:0.51 3:0.74
+atmosphere|Compare measured pressure at different station heights on the same day.|0:1013 500:954 1000:899 1800:815
+stress|Divide stress by fractional strain, not percentage, to estimate modulus.|0:0 0.02:40 0.04:80 0.06:120
+temperature|Check for a constant offset between a sensor and reference.|10:10.4 20:20.5 30:30.5 40:40.4
+expansion|Find expansion per kelvin for a metre-long rod.|0:0 10:0.12 20:0.24 30:0.36
+anomaly|Find the temperature of maximum density from the readings.|0:999.84 2:999.94 4:999.97 6:999.94 8:999.85
+ripple|Compare frequency times wavelength at fixed depth.|2:10 4:5 5:4 8:2.5
+semiconductor|Compare resistance differences for equal temperature increments.|10:20170 20:12540 30:8030 40:5300
+induction|One motion direction and the same magnet. How could the sign of the pulse be tested?|0:0 5:8 10:15 20:31
+distil|Steady collection begins after a short delay. Estimate average collection rate.|0:0 2:0 4:6 6:12 8:18
+periodic|Atomic numbers 11–14. Use these example radii to identify the trend.|11:186 12:160 13:143 14:118
+displace|Four coded elements tested against the others. Order the elements by reactivity.|1:1 2:3 3:0 4:2
+strength|One acid series. Explain why comparison of different acids would need matched concentration.|0.001:0.42 0.002:0.84 0.005:2.08 0.01:4.12
+moisture|Check for a change in rate over time at constant humidity.|0:0 2:0.3 4:0.5 6:0.6
+mitosis|Fields 1 and 2 near a growing tip, 3 and 4 further away. Compare group means.|1:14 2:18 3:5 4:4
+growth|Identify the fastest two-day growth interval.|0:0 2:0.5 4:2.1 6:5.7 8:7.8 10:8.2
+metamorphosis|Larval length recorded up to the next stage. Which interval shows the fastest growth?|1:3 3:5 5:10 7:16
+conduction|At one moment along a bar. Estimate the temperature gradient.|0:55 5:47 10:40 15:35
+convection|Look for a change in direction in a circulating fluid.|0:0 4:12 8:23 12:25 16:19
+radiation|An example cooling curve. How does the rate change as the container cools?|0:40 5:36 10:33 15:31
+tir|Estimate the critical angle interval. Brightness refers to the transmitted ray.|30:92 38:81 41:62 42:0 45:0
+spectrum|Bands 1–4 are red, yellow, blue and violet. Which deviates most?|1:39 2:40 3:41.5 4:42
+electromagnet|Check whether doubling turns doubles the number of clips.|20:3 40:6 60:8 80:9
+diode|A simplified characteristic. Compare reverse bias and positive voltage above 0.6 V.|-1:-0.001 0:0 0.4:0.02 0.5:0.2 0.6:2 0.7:15
+viscosity|After steady motion begins, estimate terminal speed.|2:0.8 4:1.6 6:2.4 8:3.2
+transistor|Convert mA to µA before calculating current gain. Identify saturation.|10:1 20:2 30:3 40:3.5 50:3.5
+satellite|Same grid at each date. Estimate the change in percentage points.|2010:62 2015:58 2020:54 2025:51
+wind|The same coastal location at several times. Is the trend strictly increasing?|1:1.2 3:2 5:3.5 7:3.3
+empirical|A has relative atomic mass 12 and B has 16. Compare ratios after conversion to moles.|3:8 6:16 9:24
+gases|1 oxygen, 2 nitrogen, 3 hydrogen. Compare relative density against air = 1.|1:1.1 2:0.97 3:0.07
+ions|Codes 1, 2 and 3 match one, three and two reference features. Explain why identification may require another observation.|1:1 2:3 3:2
+decompose|Tare-corrected readings. Estimate the percentage lost in each trial.|1:0.56 2:1.12 3:1.68
+solubility|A fictional solid. How much crystallises from 100 g water on cooling from 60 to 20 °C?|10:15 20:22 40:40 60:68 80:104
+industrial|Compute efficiency and explain why a large output can mask a lower percentage yield.|100:85 200:150 300:246
+carbon|1 graphite, 2 diamond. Consider a structural explanation for the difference.|1:2.2 2:3.5
+extraction|Assume a feed grade of 5 percent metal by mass. Calculate the proportion recovered.|100:4 200:8.4 300:12
+dissolve|A temperature decrease at constant water mass. Is the change endothermic or exothermic?|0:0 1:-0.6 2:-1.2 3:-1.7
+displacementheat|Assume 100 g solution with specific heat 4.18 J/g°C. Infer energy per mole.|0.005:2.5 0.01:5 0.015:7.5
+fuel|Find heat delivered per gram and suggest a cause of variation.|0.5:8 1:17 1.5:24
+cell|Compare measured and ideal open circuit voltages. Which pair has the largest absolute discrepancy?|0.34:0.3 0.76:0.72 1.1:1.03
+alcohol|Straight-chain primary alcohols at common pressure. Check whether the increase is linear.|1:64.7 2:78.4 3:97.2 4:117.7
+ester|One-to-one theoretical ratio. Compare percent yields at matched conditions.|0.1:0.06 0.2:0.13 0.3:0.19
+detergent|One soap at different hardness levels. How would you test whether the pattern holds for a second product?|0:46 50:35 100:22 150:9
+membrane|Compare changes per minute early and late in the observation.|0:0 5:1.2 10:2 15:2.4
+gasesplant|1 upper and 2 lower surface. Account for field-to-field differences.|1:18 1:16 2:160 2:142
+tropism|Angles towards the light are positive. Locate the interval of greatest change.|0:0 3:4 6:15 9:24 12:28
+turgor|Find the relationship between loss of support and the external solution.|0:1 0.5:2 1:4 1.5:7
+fraction|Identify two nearly constant temperature intervals.|5:78 10:78.3 15:79 20:92 25:99 30:99.5
+melting|Compare melting onset with the pure sample at zero impurity.|0:60 1:58 2:56 3:53
+hydration|Anhydrous minus hydrated dissolution heat. Calculate molar hydration enthalpy.|0.05:-4 0.1:-8 0.15:-12
+apical|Matched observations of one pruned plant. What untreated comparison is needed?|0:0 4:1 8:3 12:4
+rootpressure|A marked leaf edge as the air warms. Explain possible confounding by evaporation.|0:12 15:8 30:5 45:1
+stages|The ground line is zero. Which emergence pattern is consistent with the signs?|1:-12 3:-4 5:8 7:26
+taxis|A light switched sides at second 30. What would a random distribution look like?|0:50 10:35 20:20 30:80 40:60 50:30
+support|Codes 1 and 2 represent stems of different cross-section but equal length. Compare means.|1:12 1:14 2:6 2:5
+saltprep|For each record compare recovered and theoretical amounts.|2:1.6 4:3.4 6:4.5
+precipitate|Find precipitate mass per millimole and assess proportionality.|1:0.1 2:0.19 3:0.3
+redox|For a one-to-one example, compare the titre to aliquot ratio.|5:4 10:7.9 15:12.1
+temprate|Compare the reciprocal of the time at equal temperature intervals.|15:120 25:65 35:34 45:18
+catalyst|Zero mass represents the control. Does doubling mass always double rate?|0:0.1 0.2:0.5 0.4:0.85 0.6:1
+soap|Compare dry recovered masses. What accounts for differences in initial water content?|10:5 20:11 30:15
+expansionwater|One liquid and a reference tube. Plot the height difference against temperature change.|0:0 5:2 10:4.2 15:6.7
+`
+for(const line of examples.trim().split('\n')){
+ const [id,question,values]=line.split('|')
+ const entry=experiments.find(e=>e.id===id)
+ entry.example={question,rows:values.split(' ').map(pair=>{const [x,y]=pair.split(':').map(Number);return {x,y}})}
+}
+
+const extra=`
+density|Estimate the density from mass divided by volume. Check whether it is consistent across trials.|5:13.5 10:27.2 15:40.4
+length|Estimate the thickness of one sheet. Which stack reduces rounding error?|10:1 50:5 100:10.2 200:20.3
+volume|Check the mass expected for the indicated volume. Which mark has the largest error?|20:19.7 50:49.9 100:101
+magnet|How far can the magnet be from the clips before the effect disappears?|0:9 2:6 4:3 6:1 8:0
+poles|1 like poles, 2 unlike. The starting gap was 20 mm.|1:48 1:51 2:0 2:0
+saltwater|Calculate the estimated initial salt concentration in g/L.|25:0.75 50:1.49 75:2.26
+filter|How much sand was lost in each transfer? Explain why wet paper would bias results.|2:1.9 4:3.9 6:5.8
+chromatography|Calculate the ratio of dye travel to water travel. Is the ratio approximately constant?|2:1.3 4:2.6 6:3.8
+plantph|Codes for the chosen chart are 1 pink, 2 purple and 3 blue. Infer the neutral colour.|3:1 7:2 9:3
+kidney|Assume 2 mm openings. Compare retention of large and small beads.|1:0 1.5:5 2.5:100 3:100
+series|Use the readings for a series circuit and compare against an ideal constant-resistance model.|1:90 2:46 3:31 4:23
+sieve|The sample starts at 50 g. Which mesh passes about half the mixture?|0.5:4 1:12 2:26 4:43
+magsep|There were initially 20 steel clips. How many remain after three passes?|1:12 2:17 3:19 4:20
+settle|When does the clear layer stop growing noticeably?|0:0 1:15 2:28 3:32 4:33
+particles|Compare oxygen and hydrogen counts implied by the totals.|1:3 3:9 5:15
+phase|During which readings could ice and water have coexisted?|0:0 2:0 4:0 6:4 8:9
+change|1 salt, 2 sand. Both samples started at 5 g. Estimate the loss and suggest an explanation.|1:4.8 1:4.9 2:4.7 2:4.9
+conversion|Compare the ratio of rolling distance to release height.|2:18 4:37 6:55 8:72
+solid|Does doubling the area halve the indentation? Is clay depth a direct pressure reading?|10:7 20:4 40:2.5
+solar|Do equal increments of light give equal increments of voltage?|100:0.18 200:0.32 300:0.4 400:0.44
+pollination|Counts are cumulative. Compare visit rates for the three intervals.|5:3 10:8 15:12
+seedwind|Keep release height fixed. Compare the effect of longer wings.|1:12 2:20 3:24 4:25
+foodweb|The starting web has 15 feeding links. Which removal causes the greatest change?|0:15 1:13 2:8 3:5
+metals|Use 10 cm³ of each material. Code 1 aluminium, 2 iron and 3 copper. Find densities.|1:27 2:78.7 3:89.6
+hardness|1 untreated, 2 softened, 3 distilled water. Which sample uses the most soap?|1:15 2:6 3:4
+convex|Compare field of view as the observer moves away.|10:16 20:12 30:9
+sound|Compare pitch as more ruler length is free to vibrate.|6:220 9:99 12:55
+survey|Compare added area with the number of new plant types found.|1:4 2:7 4:10 8:12
+xylem|Does colour continue to rise at a constant rate?|0:0 15:12 30:22 45:29
+transpiration|Estimate the loss per square centimetre. The blank has been subtracted.|10:0.2 20:0.41 40:0.78
+beaks|1 spoon, 2 tongs. Compare variation as well as averages.|1:9 1:12 2:6 2:7
+balance|Check which suspension point produces the largest discrepancy.|1:1 2:1.5 3:0.5
+stability|For a fixed centre height, compare tipping angles.|2:11 4:22 6:31 8:39
+power|The task transfers 12 J. Verify the calculated power in each run.|2:6 3:4 4:3 6:2
+charge|How might humidity affect repeatability?|0:0 5:3 10:7 15:8
+electroscope|Estimate how the angle changes as the charged rod approaches.|1:35 2:21 4:8 8:2
+wire|Use cross-section 0.25 mm² to infer resistivity.|0.25:1.1 0.5:2.2 0.75:3.3 1:4.4
+climate|Illustrative dark surface results. Describe a control for the comparison.|0:0 2:1.5 4:2.8 6:3.5
+crystal|Compare each day’s increase in length.|0:0.4 1:0.8 2:1.4 3:1.9
+magnetise|Record residual attraction after removal of the magnet. Find the onset of a plateau.|0:0 5:2 10:4 15:4
+stomata|1 leaf surface, 2 bark. Compare equal areas.|1:7600 1:7900 2:12 2:10
+animal|1 folded, 2 relatively smooth boundary. Both span a field 5 mm wide.|1:23 1:26 2:6 2:5
+herbarium|Two coded species, with three leaves from each. Which shows greater variation?|1:8 1:9 1:10 2:14 2:18 2:15
+heartpath|1 fish, 2 amphibian, 3 mammal. Compare the number of chambers to the circulation routes.|1:2 2:3 3:4
+lungmodel|For cylinders of height 10 cm check the effect of radius on volume.|4:125.7 5:196.3 6:282.7
+key|Compare two identification keys used by two classmates each.|1:70 1:80 2:90 2:85
+quadrat|Compare shaded plot 1 with open plot 2. Are the samples sufficient to generalise?|1:7 1:9 1:5 2:12 2:18 2:11
+flower|Compare two flower types. What further evidence would identify the pollination mechanism?|1:6 1:6 2:10 2:9
+fruit|Compare sections from two fruit types. Explain why chamber count alone may be insufficient for classification.|1:3 1:3 2:5 2:5
+homeostasis|Dry minus wet temperatures. Locate the onset of steady cooling.|0:0 1:1.6 2:2.4 3:2.6 4:2.6
+blood|Four fictional antigen cards with different numbers of matching symbols. Use the classroom matching rule only.|1:4 2:2 3:2 4:1
+plantwaste|Daily counts rather than cumulative totals. Which day had greatest loss?|1:2 2:3 3:7 4:5
+meiosis|In this model count centromeres per cell, beginning with three homologous pairs.|0:6 1:3 2:3
+transect|A line from the tree canopy towards an open patch. What else might explain the pattern?|0:15 2:28 4:43 6:62
+gasratio|Use the abstract reaction 2A + B → 2C, with A in excess. The starting volume is for B.|10:20 20:40 30:60
+tension|Count equal drops. How does the first addition differ from later ones?|0:28 0.5:19 1:15 2:14
+capillary|Compare radius multiplied by height for clean tubes.|0.25:59 0.5:29 1:15
+polymer|Look for proportionality over the range of tested loads.|10:2 20:4 30:6 40:9
+variation|Bins are 10 mm wide. Estimate the modal class and total sample size.|25:2 35:6 45:11 55:8 65:3
+selection|The background matches one token colour. Could random chance also affect the proportions?|0:50 1:58 2:72 3:83
+response|Is there a practice effect? Explain why a single trial is unreliable.|1:21 2:18 3:22 4:15 5:16
+nastic|At zero the stimulus is introduced. Estimate how long it takes the angle to halve.|0:80 1:52 2:31 3:22
+sense|Check whether offset divided by distance stays approximately constant.|20:5.4 30:8 40:10.7
+ear|Compare sound level differences when distance is doubled.|20:60 40:54 80:49
+`
+for(const line of extra.trim().split('\n')){
+ const [id,question,values]=line.split('|')
+ experiments.find(e=>e.id===id).example={question,rows:values.split(' ').map(pair=>{const [x,y]=pair.split(':').map(Number);return {x,y}})}
+}
+

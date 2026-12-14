@@ -29,7 +29,7 @@ function plot(rows,e){
  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
  const project=(v,a,b)=>a===b?.5:(v-a)/(b-a)
  const coords=pts.map(p=>[85+410*project(p.x,x0,x1),185-150*project(p.y,y0,y1)])
- const chart=pts.length<2||e.category?'':`<svg class="graph" viewBox="0 0 560 236" role="img" aria-label="Mean ${safe(e.y)} against ${safe(e.x)}"><path d="M85 25v160h420" stroke="#94a3b8" fill="none"/>
+ const chart=pts.length<2||e.category||e.y.includes('code')?'':`<svg class="graph" viewBox="0 0 560 236" role="img" aria-label="Mean ${safe(e.y)} against ${safe(e.x)}"><path d="M85 25v160h420" stroke="#94a3b8" fill="none"/>
  <text x="85" y="16">${safe(e.y)}</text>
  ${[0,.5,1].map(f=>`<text x="79" y="${190-f*150}" text-anchor="end">${fmt(y0+(y1-y0)*f)}</text><text x="${85+410*f}" y="205" text-anchor="middle">${fmt(x0+(x1-x0)*f)}</text>`).join('')}
  <text x="290" y="230" text-anchor="middle">${safe(e.x)}</text>
@@ -63,7 +63,7 @@ export function mountLab(api,toast){
  (method==='All methods'||method==='Measurements'&&e.subject!=='Computation'||method==='Simulation'&&e.run&&e.subject!=='Computation'||method==='Computation'&&e.subject==='Computation')&&
  [e.title,e.x,e.y,e.method,e.subject].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
  $('#resultsCount').textContent=visible.length?visible.length+' matching experiments':'No matching experiments. Try another level or field.'
- $('.labgrid').innerHTML=visible.map(e=>`<button data-open="${e.id}" class="labcard ${e.subject}"><small>${e.subject} · ${[...new Set(e.refs.map(level))].join(', ')}</small><strong>${safe(e.title)}</strong><span>${safe(e.x)} → ${safe(e.y)}</span><b>${e.subject==='Computation'?'Run computation':e.run?'Measure or simulate':'Record observations'} ↗</b></button>`).join('')
+ $('.labgrid').innerHTML=visible.map(e=>`<button data-open="${e.id}" class="labcard ${e.subject}"><small>${e.subject} · ${[...new Set(e.refs.map(level))].join(', ')}</small><strong>${safe(e.title)}</strong><span>${safe(e.x)} → ${safe(e.y)}</span><b>${e.subject==='Computation'?'Run computation':e.run?'Measure or simulate':'Measure or analyse data'} ↗</b></button>`).join('')
  }
  list()
  root.onclick=async ev=>{
@@ -90,25 +90,28 @@ export function mountLab(api,toast){
  <label>Data source${control('mode',methods)}</label><p id="model"></p>
  <div class="inputs"><label>${safe(e.x)}<input type="number" step="any" id="x" required></label>
  <label id="manual">${safe(e.y)}<input type="number" step="any" id="y" required></label></div>
+ <div id="watch"><output id="seconds">0.00 s</output> <button class="outline" id="timeTrial">Start timer</button> <button class="link" id="resetTimer">Reset</button></div>
  <label>Observation<input id="note" maxlength="240" placeholder="Colour, conditions or anomalies"></label>
  <button class="primary" id="recordLab"></button><p id="latest" role="status"></p><div id="instrument"></div></div></div>
+ ${e.example?`<details class="practiceSet"><summary>Try a practice dataset · illustrative values</summary><p>These are invented examples for independent study. Keep them separate from your own observations.</p><p>${safe(e.example.question)}</p><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th></tr></thead><tbody>${e.example.rows.map(r=>'<tr><td>'+r.x+'</td><td>'+r.y+'</td></tr>').join('')}</tbody></table></div><details><summary>Check the means and spread</summary>${plot(e.example.rows,e)}</details></details>`:''}
  <div class="panel"><div class="row"><div class="eyebrow">03 · Results & analysis</div><button class="outline" id="exportLab">Export CSV</button></div>
  <div id="readings"></div><p>Use the spread of repeats to judge precision. Sample SD needs at least two readings at the same setting. Compare each data source separately.</p><label>Conclusion and limitations<textarea id="conclusionLab" maxlength="2000" placeholder="Use numbers from your trials. Does the evidence support your hypothesis? What could affect your results?"></textarea></label>
  <footer><button id="saveLab" class="primary">Save notebook</button> <small id="statusLab" role="status"></small></footer></div>`
  scrollTo(0,0)
+ const saveButton=$('#saveLab'),status=$('#statusLab')
  let dirty=false,busy=false,version=0
  function changed(){dirty=true;version++;$('#statusLab').textContent='Unsaved changes'}
  async function save(){
  if(busy)return
  const current=version
- busy=true;$('#saveLab').disabled=true
+ busy=true;saveButton.disabled=true
  try{
  const result=await api('notebook',{id:e.id,data,revision:book.revision})
  book.revision=result.revision
  dirty=current!==version
- $('#statusLab').textContent=dirty?'Unsaved changes':'Saved to your account'
- }catch(err){$('#statusLab').textContent=err.message;toast(err.message)}
- finally{busy=false;$('#saveLab').disabled=false}
+ status.textContent=dirty?'Unsaved changes':'Saved to your account'
+ }catch(err){status.textContent=err.message;toast(err.message)}
+ finally{busy=false;saveButton.disabled=false}
  if(dirty&&current!==version)save()
  }
  for(const key of ['hypothesis','controls','conclusion']){
@@ -120,11 +123,26 @@ export function mountLab(api,toast){
  $('#exportLab').onclick=()=>download(e,data)
  $('#catalog').onclick=()=>{
  if(dirty&&!busy&&!confirm('Leave without saving your latest changes?'))return
- root.innerHTML=labHome().split('<section id="lab">')[1].split('</section>')[0];list();scrollTo(0,0)
+ reset();root.innerHTML=labHome().split('<section id="lab">')[1].split('</section>')[0];list();scrollTo(0,0)
  }
+ let started=0,elapsed=0,frame
+ function tick(){
+ if(!root.isConnected||!$('#seconds'))return
+ $('#seconds').textContent=((elapsed+(started?performance.now()-started:0))/1000).toFixed(2)+' s'
+ if(started)frame=requestAnimationFrame(tick)
+ }
+ function reset(){
+ started=elapsed=0;cancelAnimationFrame(frame);tick();$('#timeTrial').textContent='Start timer'
+ }
+ $('#timeTrial').onclick=()=>{
+ if(started){elapsed+=performance.now()-started;started=0;cancelAnimationFrame(frame);$('#timeTrial').textContent='Resume'}
+ else{started=performance.now();$('#timeTrial').textContent='Stop timer'}
+ tick()
+ }
+ $('#resetTimer').onclick=reset
  function mode(){
  const manual=$('#mode').value===modes[0]
- $('#manual').hidden=!manual
+ $('#manual').hidden=!manual;$('#watch').hidden=!manual;reset()
  $('#model').textContent=manual?'Enter observed values. Repeat a setting to estimate variability.':(compute?'Run the algorithm on this device. ':e.model+' ')+ 'Input range '+e.min+' to '+e.max+'.'
  $('#x').value=manual?'':e.initial
  $('#x').step=!manual&&e.integer?'1':'any'
@@ -137,7 +155,7 @@ export function mountLab(api,toast){
  $('#readings').innerHTML=data.rows.length?methods.map(m=>{
  const rows=data.rows.filter(r=>r.mode===m)
  if(!rows.length)return ''
- return `<h3>${m} · ${rows.length} trials</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join('')}</tbody></table></div>${plot(rows,e)}`
+ return `<h3>${m} · ${rows.length} ${rows.length===1?'trial':'trials'}</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join('')}</tbody></table></div>${plot(rows,e)}`
  }).join(''):'<p>Record your first trial. Compare at least two settings and repeat each one.</p>'
  }
  $('#readings').onclick=ev=>{
