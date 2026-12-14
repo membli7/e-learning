@@ -1497,18 +1497,23 @@ for (const e of experiments) {
 
 // Focused investigations from the practical-action review. Example observations
 // are illustrative, with the same source separation as all other notebooks.
-function activity(subject,lines){
- for(const row of lines.trim().split("\n")){
- const [id,refs,title,x,y,method,question,values]=row.split("|")
- field(subject,[id,refs,title,x,y,method].join("|"))
- const e=experiments.at(-1)
- e.example={question,rows:values.split(" ").map(item=>{
- const [x,y]=item.split(":").map(Number)
- return {x,y}
- })}
- }
+function activity(subject, lines) {
+  for (const row of lines.trim().split("\n")) {
+    const [id, refs, title, x, y, method, question, values] = row.split("|");
+    field(subject, [id, refs, title, x, y, method].join("|"));
+    const e = experiments.at(-1);
+    e.example = {
+      question,
+      rows: values.split(" ").map((item) => {
+        const [x, y] = item.split(":").map(Number);
+        return { x, y };
+      }),
+    };
+  }
 }
-activity("Physics",`
+activity(
+  "Physics",
+  `
 direction|7I:33|Direction of a freely suspended magnet|Starting bearing (°)|Final bearing (°)|Suspend a marked classroom bar magnet horizontally in a paper cradle, away from metal. Vary its starting direction. Read the marked end against a fixed compass rose after it settles.|The scale is fixed relative to the room. What direction does the marked end favour?|20:73 90:72 180:74 240:73
 materials|7I:33|Magnetic and non-magnetic materials|Material code|Samples attracted (%)|On a tray compare equal numbers of clean steel, aluminium, wood and plastic pieces using the same classroom magnet at a fixed gap. Record case codes and count the fraction attracted.|1 steel, 2 aluminium, 3 wood, 4 plastic. Are all metals magnetic?|1:100 2:0 3:0 4:0
 area|7I:17|Measuring irregular area|Grid spacing (mm)|Estimated area (cm²)|Trace the same irregular paper shape on grids of different spacing. Count whole squares and estimate partial ones. Multiply by each square’s area, then convert mm² to cm².|Compare the spread of estimates as the grid becomes finer.|10:34 10:37 5:35 5:36 2:35.4 2:35.5
@@ -1517,8 +1522,11 @@ waveparts|9I:33|Wave amplitude and wavelength|Drive amplitude (cm)|Crest spacing
 corner|10G:52 9I:33|Sound around a corner|Frequency (Hz)|Sound level relative to direct path (dB)|Use matched classroom recordings with a barrier and a direct path. Subtract the direct-path meter reading from the one behind the barrier at each tone. Keep the source and receiver positions fixed.|For which frequencies is attenuation smallest? Relate this to wavelength and diffraction.|250:-3 500:-5 1000:-9 2000:-15
 demagnetise|10G:54 11P:35|Comparing magnetic retention|Treatment code|Clips lifted after treatment|Read paired observations from a teacher demonstration of magnetising and demagnetising different samples. Measure clip count before and after the field is removed and after demagnetisation. Use separate series for iron and steel.|1 field present, 2 field removed, 3 after demagnetisation. Compare the second values for each material.|1:12 2:1 3:0
 conductor|10G:57 12P:34|Motion of a conductor in a magnetic field|Motion angle (°)|Signed meter deflection (divisions)|Observe a demonstration of a straight wire connected to a sensitive meter and moving between magnetic poles. Compare a stationary control, parallel movement and opposite transverse passes at equal speed. Record the direction of the reading.|Which motion gives no sustained reading? Compare the two transverse passes.|-90:-8 0:0 45:5.7 90:8
-`)
-activity("Chemistry",`
+`,
+);
+activity(
+  "Chemistry",
+  `
 gasfront|8I:15 11C:18|Diffusion in a gas|Elapsed time (s)|Mean squared displacement (cm²)|Use a recorded particle animation in a still gas. Track identical labelled particles along one axis. Square each change in position from the initial frame and average at a series of times. Compare against a liquid animation on the same scales.|Does doubling time double the typical distance or the mean squared distance?|0:0 5:2 10:4.1 20:8.2 40:15.9
 kinetic|8I:15|Particles in solids, liquids and gases|State code|Tracked neighbours retained (%)|Watch three equal-duration particle animations. Mark the five closest neighbours of one particle in each starting frame. Count the same neighbours still nearby at the end. Compare with particle spacing.|1 solid, 2 liquid, 3 gas. Does a particle in a solid have to be stationary to keep its neighbours?|1:100 2:40 3:0
 chemicalchange|8I:15|Evidence for a chemical change|Sample code|New gas volume (mL)|Compare supplied observations of melting ice, dissolving sugar, and an effervescent tablet in water. Record gas evolution and whether the original material is recoverable. Explain why bubbles alone are inconclusive.|1 ice, 2 sugar, 3 tablet. What further evidence would distinguish a new gas from released air?|1:0 2:0 3:36
@@ -1530,15 +1538,21 @@ halogen|10C:27|Chlorine properties from recorded evidence|Record code|Colour int
 dissociation|10C:33|Dissociation of acids and bases|Sample code|Ionised fraction (%)|From equal-sized particle diagrams count ionised units and divide by total starting formula units. Use paired diagrams for strong and weak examples at a common concentration. Compare with a conductivity table.|1 and 2 represent acids, 3 and 4 bases. Can the fraction ionised distinguish an acid from a base?|1:100 2:4 3:100 4:3
 oxidebase|10C:33|Acids with metal oxides and hydroxides|Base amount (mmol)|Acid consumed (mmol)|Use supplied neutralisation records. Match reagents with their balanced equations and compare acid consumption for equal amounts of a metal oxide and a hydroxide. Record excess solid in notes.|This example uses a dibasic oxide and monoprotic acid. What ratio is supported by the readings?|1:2 2:4 3:6
 saltclass|10C:35 11G:28|Classifying salt solubility|Salt code|Mass dissolved (g)|Use reference data for equal portions in 100 g of water at one temperature. Subtract the dry undissolved fraction from the initial mass. Classify samples and note why complete dissolution gives only a lower bound on solubility.|Each portion started at 5 g. Which values require larger samples to find a saturation point?|1:5 2:0.01 3:5 4:1.8
-`)
-activity("Biology",`
+`,
+);
+activity(
+  "Biology",
+  `
 skin|7I:27|Structures on the skin surface|Image code|Visible hairs per cm²|Compare calibrated anonymous images of skin from different body regions with a hand lens. Count visible hairs in equal areas. Note pores and surface ridges. Use a skin section diagram to relate visible structures to the layers below.|The two regions are coded 1 and 2. How might image resolution affect the counts?|1:8 1:11 2:0 2:0
 sugar|10G:30 10B:23|Interpreting reducing sugar tests|Food code|Reference colour grade|Read teacher-supplied photographs against a common reference card, including a blank and a positive control. Record the closest colour grade and any ambiguity. Do not interpret the grades as exact concentrations.|0 is the blank, 1 the positive control and 2 and 3 are unknowns. Which unknown shows the stronger response?|0:0 1:4 2:1 3:3
 mouldrecord|10G:27|Interpreting a food spoilage image|Image code|Marked area (%)|Use only existing annotated textbook illustrations. Overlay an equal grid and count the squares marked as affected. Compare classifications of the same image by different observers. Do not collect, open or grow specimens.|Two observers scored each illustration. Which image caused the most disagreement?|1:12 1:14 2:33 2:39 3:51 3:52
 transport|10G:21 10B:28|Adhesion and cohesion in water transport|Surface code|Droplet spread (mm)|Use equal drops of water on clean glass and waxed paper. Measure the footprint over a grid and observe edge curvature. Relate surface attraction and cohesion to a water column in plant vessels.|1 glass, 2 waxed surface. Which surface has a greater tendency to be wetted?|1:9 1:8 2:4 2:5
-`)
+`,
+);
 
-activity("Physics",`
+activity(
+  "Physics",
+  `
 twosupports|10P:27|Reactions at two supports|Load position (cm)|Right support force (N)|Use a horizontal 1 m rule resting on two tared force sensors at its ends. Place one 2 N load at several positions. Record the left reading in notes. Test the sum of the reactions and the moment about each end.|Does each support take half the load at every position?|0:0 25:0.5 50:1 75:1.5 100:2
 components|10P:27|Resolving a force|Direction above horizontal (°)|Vertical component (N)|Use a force diagram with a 5 N arrow and a fixed scale. Construct the horizontal and vertical projections. Measure them and check their vector sum at multiple angles.|At which angle does the vertical component equal the horizontal one?|0:0 30:2.5 45:3.54 60:4.33 90:5
 mechanical|10P:20|Elastic and permanent deformation|Maximum extension (mm)|Residual extension (mm)|Compare recorded load and unload lengths of metal and elastic specimens. For each cycle subtract the original length after unloading. Identify the onset of permanent deformation without taking a specimen to failure.|Which trial first gives evidence of a permanent change?|1:0 2:0 3:0.1 4:0.8 5:1.7
@@ -1559,8 +1573,11 @@ oersted|11P:35|Magnetic effect of a current|Current (A)|Compass deflection (°)|
 distantlens|11G:36 12P:27|Distant-object focal length|Target distance (m)|Screen distance (cm)|Project a distant illuminated building or classroom target on a white screen with a convex lens. Keep the lens pointed away from the Sun. Find the sharpest image and compare its distance with the lens formula estimate.|Does the screen distance approach a constant value for distant objects?|1:11.11 2:10.53 5:10.2 10:10.1
 ballooncar|11G:40|Balloon car motion from video|Time after release (s)|Car displacement (cm)|Use a scaled classroom recording of a balloon car. Read displacement from the starting mark in successive frames. Identify the opposite directions of airflow and motion. Compare with a coasting cart.|How do successive displacements show the change in speed?|0:0 0.2:4 0.4:15 0.6:30 0.8:45
 radius|11G:41 12P:16|Circular force and radius|Radius (m)|Radial force (N)|From a virtual rotation table, hold mass at 0.2 kg and tangential speed at 2 m/s. Vary the radius and compare force times radius. Distinguish fixed angular speed from fixed tangential speed.|Would holding angular speed fixed give the same trend?|0.2:4 0.4:2 0.8:1
-`)
-activity("Biology",`
+`,
+);
+activity(
+  "Biology",
+  `
 kingdoms|11B:12|Classifying organisms from images|Image group code|Correct classifications (%)|Sort labelled reference drawings by cell type, organisation and feeding mode. Cover labels before sorting a second set. Use an answer key to score correct classifications per group.|All three groups have ten images each. Identify which feature caused the most uncertainty from your notes.|1:90 2:80 3:60
 monocots|11B:19|Monocot and dicot comparisons|Plant code|Flower parts per whorl|Study flower and leaf photographs alongside seed and stem sections for the same plants. Count floral parts and note venation and vascular bundle arrangement. Compare multiple traits before classifying.|Which samples show multiples of three? Why is this insufficient as the only criterion?|1:3 2:5 3:6 4:4
 dispersion|11B:16|Population dispersion|Quadrat number|Individuals counted|Place paper counters in equal grid squares as a population model. Compare random and clustered arrangements in separate series. Find the ratio of count variance across quadrats to the mean count.|These are counts in six equal quadrats. Would an evenly spaced population give the same spread?|1:0 2:1 3:11 4:0 5:10 6:2
@@ -1569,17 +1586,23 @@ rooting|11B:31|Root emergence in nursery records|Trial group code|Cuttings with 
 reproduction|11B:38 7I:25 11G:18|Comparative reproductive anatomy|Diagram code|Correctly traced structures|Use labelled textbook diagrams of mammalian reproductive systems. Trace structures on corresponding unlabelled outlines, then score against the key. Compare the diagrams with an external fertilisation life-cycle chart.|Each outline has eight landmarks. Which structures were easiest to confuse?|1:6 1:7 2:5 2:6
 photoperiod|11G:20|Flowering and day length|Daylight (hours)|Flowering plants (%)|Use a completed classroom plant study with matched species, temperature and observation date. Divide flowering plant count by total plants. Compare two species in separate series.|Which interval shows the greatest change in flowering?|8:10 10:15 12:35 14:80 16:90
 neuron|11G:22 12B:28|Nerve impulse transmission|Path length (m)|Conduction time (ms)|Read paired traces from an educational nerve model at known separations. Subtract time stamps to find travel time. Compare slope with a second model containing a fixed relay delay.|Estimate the model speed after converting milliseconds to seconds.|0.1:2 0.2:4 0.4:8
-`)
-activity("Chemistry",`
+`,
+);
+activity(
+  "Chemistry",
+  `
 dilution|11C:11 11G:30|Dilution and standard solutions|Final volume (mL)|Concentration (mol/L)|Use a coloured-water analogy with a constant starting portion. Compare colour intensity against a reference chart. For the numerical model use 25 mL at 0.2 mol/L. Check whether concentration times volume stays constant.|What final volume gives one quarter of the starting concentration?|25:0.2 50:0.1 100:0.05 200:0.025
 mgo|11C:11|Empirical formula of magnesium oxide|Mass of magnesium (g)|Oxygen mass gained (g)|Read paired masses from a recorded demonstration. Subtract the starting metal mass from the oxide mass. Divide masses by 24.3 and 16 respectively, then reduce the mole ratio. No ignition is needed.|What is the simplest formula supported by both measurements?|0.243:0.16 0.486:0.32 0.729:0.48
 flame|11C:17 11G:28|Flame-test evidence|Sample code|Dominant wavelength (nm)|Use calibrated spectrum images from an instructor’s recorded demonstration. Locate a prominent line for each unknown and compare with labelled reference spectra. Use multiple lines to confirm the match. No physical flame is used.|Compare with reference lines near 589 nm for sodium and 671 nm for lithium. Which sample remains unassigned?|1:589 2:671 3:554
 reversible|11C:21|Reversible and irreversible changes|Cycle number|Initial signal restored (%)|Use supplied images of a reversible colour change and an irreversible comparison. Compare signal before and after a complete cycle at the same temperature. Distinguish recovery from a change in speed.|Which additional control would rule out instrumental drift?|1:99 2:98 3:98
 yield|11C:22|Equilibrium and pressure|Relative pressure|Product at equilibrium (%)|Use a virtual equilibrium table for a gas reaction with fewer molecules on the product side. Compare equilibrium product fraction at fixed temperature. Hold total starting composition constant.|Does increasing pressure change the equilibrium fraction by equal steps?|1:21 2:34 4:49 8:63
 hydrocarbon|11C:26 11G:32|Physical properties of hydrocarbons|Carbon count|Boiling point (°C)|Read a reference table for straight-chain alkanes at common pressure. Compare boiling points with chain length. Use supplied diagrams to compare isomers without handling fuels.|Which examples would be gases at 20 °C and the given pressure?|1:-161.5 2:-88.6 3:-42.1 4:-0.5 5:36.1
-`)
+`,
+);
 
-activity("Biology",`
+activity(
+  "Biology",
+  `
 collection|10B:17|Choosing specimen collection equipment|Tool code|Objects transferred safely (%)|Compare a soft brush, blunt forceps and spoon on equal sets of paper shapes standing in for fragile specimens. Record damage and time. Match the tool to a diagram of field equipment. Leave living organisms undisturbed.|Codes follow the listed order. Which tool would you select for the paper shapes and why might this fail with a live specimen?|1:80 1:90 2:60 2:70 3:75 3:80
 slide|8I:21 10B:20|Temporary slide quality|Slide code|Unobscured area (%)|With a classroom microscope observe teacher-prepared temporary and permanent slides of familiar plant tissue. Score a ten-square overlay for unobstructed areas and sketch the view. Identify overlap and bubbles. Compare at equal power.|1 temporary slide, 2 permanent reference. How does clarity affect the count of visible cells?|1:60 1:70 2:90 2:100
 catalase|10B:23|Enzyme evidence in tissues|Image code|Visible response height (mm)|Read an archived, annotated catalase demonstration with a blank and two unknown tissue images. Use the reference scale to measure the recorded response. Consider whether the photograph alone proves the identity of the enzyme. Use records only.|1 blank, 2 and 3 tissue images. Compare each result with the blank and note the limitations of height as evidence.|1:0 2:12 3:5
@@ -1595,8 +1618,11 @@ membranepotential|12B:29 11G:22|Nerve membrane polarity|Time (ms)|Model membrane
 locomotion|12B:33|Locomotion in water and air|Elapsed time (s)|Complete movement cycles|Use wildlife video of a finned fish and flying bird. Count tail or wing cycles over equal time windows. Compare frequencies and note turns about the three axes. Use separate series for each animal.|How many cycles per second are shown for this fish?|1:3 2:6 3:9 4:13
 bones|12B:34 12G:22|Comparing joint movement|Joint code|Angular range (°)|Make hinged paper strips and compare with a ball joint model. Use a protractor to measure motion in two planes as separate series. Match each to skeleton diagrams and identify opposing muscle actions.|1 hinge model, 2 ball joint model. Why does a one-plane angle alone give an incomplete comparison?|1:120 2:95
 habitat|12G:12 11B:15|Human activity and habitat cover|Distance from path (m)|Bare ground (%)|In a permitted area or from dated grid photographs, sample several fixed-size plots at increasing distances from a path. Count bare ground squares without disturbing organisms. Note slope, shade and moisture.|Which alternative explanation should be controlled before attributing this trend to trampling?|0:89 1:48 2:23 4:12
-`)
-activity("Chemistry",`
+`,
+);
+activity(
+  "Chemistry",
+  `
 carbonoxide|12G:28 12C:14|Carbon dioxide properties|Record code|Reference pH|Compare an untreated water reference with archived observations of water exposed to carbon dioxide and a later reading after release. Match each to the labelled teacher demonstration. Use supplied data only.|1 reference, 2 exposed water, 3 later reading. Which observations support reversible change?|1:7 2:4.5 3:6
 voltaic|12C:21|Virtual voltaic cell|Cathode potential (V)|Cell EMF (V)|Arrange electrode cards into two half-cells joined by a model salt bridge. Hold the model anode at −0.76 V. Change the cathode, calculate potential difference and trace the direction of electron movement on a diagram.|What would happen to the sign of each reading if meter connections were reversed?|-0.44:0.32 0:0.76 0.34:1.1
 plating|12C:22 12G:38|Electroplating mass balance|Cathode mass gain (g)|Anode mass loss (g)|Use paired electrode weights from an existing plating demonstration. Calculate changes separately and compare transfer efficiency for equal charge. Record visible surface quality from teacher photographs. Use data only.|Is the magnitude of the loss always equal to the gain? Suggest a measurement limitation.|0.12:0.13 0.24:0.25 0.36:0.38
@@ -1606,16 +1632,19 @@ recycle|12G:37|Polymer waste audit|Collection day|Recyclable mass (%)|Use a reco
 organicacid|12C:31 12G:32|Properties of alkanoic acids|Acid concentration (mol/L)|pH|Analyse recorded measurements for ethanoic acid and a strong reference acid in different series. Compare pH at equal concentrations. Identify the carboxyl group on molecular diagrams and interpret a supplied neutralisation record.|How does pH respond when concentration rises tenfold?|0.001:3.9 0.01:3.4 0.1:2.9
 esterdata|12G:31 12C:31|Physical properties of esters|Carbon count|Water solubility (g/L)|Compare reference tables for a related series of esters at the same temperature. Use model structures to identify the ester linkage. Compare with the corresponding acid and alcohol. No handling or smelling is involved.|Does adding carbon atoms increase or decrease water solubility in this illustrative series?|4:80 5:20 6:6
 alcoholchange|12C:29 12G:31|Alkanol reaction evidence|Reaction record code|Oxygen atoms per product molecule|Use supplied structural diagrams of a two-carbon primary alcohol, its aldehyde and its acid. Reconstruct the transformations with atom counters. Compare these records with a labelled fermentation flow diagram. Use records only.|1 alcohol, 2 aldehyde, 3 acid. Does counting oxygen alone distinguish every structure?|1:1 2:1 3:2
-`)
-activity("Physics",`
+`,
+);
+activity(
+  "Physics",
+  `
 relative|12P:20|Relative density by weighing|Weight in air (N)|Apparent weight in water (N)|Read a spring balance for solid samples of one material in air and fully submerged without contact with the vessel. Divide weight in air by loss of weight in water. Compare the ratios.|What density relative to water do the pairs imply?|3:2 6:4 9:6
 heatmetal|12P:23|Comparing specific heat capacities|Material code|Temperature rise (°C)|Use a teacher calorimetry table for equal 100 g samples receiving 900 J each. Estimate heat capacity and specific heat capacity separately. Compare with a water reference. Do not heat the samples yourself.|Which material has the largest specific heat and what assumption does this calculation make?|1:10 2:20 3:23.4
 altitude|12P:24|Atmospheric pressure and boiling point|Pressure (kPa)|Boiling point (°C)|Use pressure and boiling point records from different elevations for pure water. Compare with a reference at 101.3 kPa. Separate effects of altitude from those of dissolved substances.|Which pressure would you expect at a higher altitude?|80:93.5 90:96.7 101.3:100
 intensity|12P:30|Light intensity and photocurrent|Relative intensity (%)|Photocurrent (µA)|Use virtual photocell readings at a fixed frequency above threshold. Compare current at several intensities, then check stopping voltage in a separate series. Distinguish emitted electron count from energy per electron.|What would the current be below threshold even at maximum intensity?|0:0 25:1.2 50:2.4 75:3.6 100:4.8
 cost|12P:38 12G:47|Electricity consumption and cost|Energy used (kWh)|Illustrative cost (KSh)|Use an example bill with a fictional flat rate of KSh 20 per kWh and KSh 50 fixed charge. Compare total charges across meter differences. Do not use this example as a current tariff.|What cost would be avoided by saving 5 kWh?|0:50 5:150 10:250 20:450
 inductor|12P:35|Self-induction in a coil|Current slope (A/s)|Induced voltage (V)|Use virtual traces of current in a 0.1 H coil. Measure change per second and compare the sign of voltage during rising, constant and falling current. Compare this with mutual induction between two coils.|Which sign expresses opposition to the change in current?|-10:1 -5:0.5 0:0 5:-0.5 10:-1
-`)
-
+`,
+);
 
 experiments.sort(
   (a, b) => (parseInt(a.refs[0]) || 13) - (parseInt(b.refs[0]) || 13),
@@ -1624,38 +1653,182 @@ experiments.sort(
 // Optional reduction of paired instrument readings before a trial is recorded.
 export const reductions = {};
 function reduce(ids, labels, rule, calculate, valid = () => true, axis = "y") {
-  for (const id of ids.split(" ")) reductions[id] = { labels, rule, calculate, valid, axis };
+  for (const id of ids.split(" "))
+    reductions[id] = { labels, rule, calculate, valid, axis };
 }
-const difference = (a,b) => b-a;
-const increasing = (a,b) => a >= 0 && b >= a;
-const ratio = (a,b) => a/b;
-const positiveDivisor = (a,b) => a >= 0 && b > 0;
-reduce("density",["Initial water level (mL)","Final water level (mL)"],"Displacement = final level − initial level",difference,(a,b)=>a>=0&&b>a,"x");
-reduce("spring",["Unloaded length (cm)","Loaded length (cm)"],"Extension = loaded length − unloaded length",difference,increasing);
-reduce("pendulum",["Elapsed time (s)","Full swings"],"Period = time ÷ complete swings",ratio,(a,b)=>a>0&&b>=1&&Number.isInteger(b));
-reduce("friction",["Block mass (g)","Added mass (g)"],"Normal force on a level surface = total mass in kg × 9.81",(a,b)=>(a+b)*.00981,(a,b)=>a>0&&b>=0,"x");
-reduce("power",["Load (N)","Lift height (m)"],"Power = load × height ÷ time",(a,b,x)=>a*b/x,(a,b,x)=>a>0&&b>0&&x>0);
-reduce("buoyancy",["Weight in air (N)","Apparent weight (N)"],"Upthrust = weight in air − apparent weight",(a,b)=>a-b,(a,b)=>a>=b&&b>=0);
-reduce("ohm",["Shunt voltage (mV)","Shunt resistance (Ω)"],"For a trainer with a calibrated shunt, current in mA = millivolts ÷ ohms",ratio,(a,b)=>b>0);
-reduce("wire",["Lead resistance (Ω)","Resistance including leads (Ω)"],"Corrected resistance = total − leads",difference,increasing);
-reduce("dynamics",["Velocity change (m/s)","Elapsed time (s)"],"Mean acceleration = change in velocity ÷ time",ratio,(a,b)=>b>0);
-reduce("heat climate dissolve expansionwater",["Initial reading","Final reading"],"Change = final − initial, using the displayed output unit",difference);
-reduce("osmosis",["Initial mass (g)","Final mass (g)"],"Mass change (%) = 100 × (final − initial) ÷ initial",(a,b)=>100*(b-a)/a,(a,b)=>a>0&&b>=0);
-reduce("circulation",["Collected volume (mL)","Collection time (s)"],"Flow per minute = 60 × volume ÷ seconds",(a,b)=>60*a/b,positiveDivisor);
-reduce("transpiration",["Mass loss after blank correction (g)","Elapsed time (hours)"],"Hourly loss = corrected mass loss ÷ hours",ratio,(a,b)=>b>0);
-reduce("germination mitosis cells starch chlorophyll co2plant rust transect selection traits dormancy pedigree taxis",["Positive count","Total inspected"],"Percentage = 100 × positive count ÷ total",(a,b)=>100*a/b,(a,b)=>Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>0&&a<=b);
-reduce("gasesplant quadrat",["Count","Sampled area in the displayed area unit"],"Density = count ÷ area",ratio,(a,b)=>positiveDivisor(a,b)&&Number.isInteger(a));
-reduce("scale",["Eyepiece power","Objective power"],"Magnification = eyepiece × objective",(a,b)=>a*b,(a,b)=>a>0&&b>0,"x");
-reduce("titration redox",["Initial burette (mL)","Final burette (mL)"],"Titre = final reading − initial reading",difference,increasing);
-reduce("saltwater precipitate filter decompose volume",["Empty container or paper (g)","Combined mass (g)"],"Sample mass = combined mass − tare",difference,increasing);
-reduce("moisture membrane",["Starting mass (g)","Final mass (g)"],"Mass change = final − starting",difference,(a,b)=>a>0&&b>=0);
-reduce("electrolysis",["Current (A)","Duration (s)"],"Charge = current × time",(a,b)=>a*b,(a,b)=>a>=0&&b>0,"x");
-reduce("solubility",["Dissolved mass at saturation (g)","Water mass (g)"],"Solubility = 100 × dissolved mass ÷ water mass",(a,b)=>100*a/b,positiveDivisor);
-reduce("enthalpy",["Solution mass (g)","Temperature rise (°C)"],"Heat transferred in kJ ≈ mass × 4.18 × rise ÷ 1000",(a,b)=>a*4.18*b/1000,(a,b)=>a>0);
-reduce("half",["Gross counts per minute","Background counts per minute"],"Net rate = gross − background",(a,b)=>a-b,(a,b)=>a>=0&&b>=0);
+const difference = (a, b) => b - a;
+const increasing = (a, b) => a >= 0 && b >= a;
+const ratio = (a, b) => a / b;
+const positiveDivisor = (a, b) => a >= 0 && b > 0;
+reduce(
+  "density",
+  ["Initial water level (mL)", "Final water level (mL)"],
+  "Displacement = final level − initial level",
+  difference,
+  (a, b) => a >= 0 && b > a,
+  "x",
+);
+reduce(
+  "spring",
+  ["Unloaded length (cm)", "Loaded length (cm)"],
+  "Extension = loaded length − unloaded length",
+  difference,
+  increasing,
+);
+reduce(
+  "pendulum",
+  ["Elapsed time (s)", "Full swings"],
+  "Period = time ÷ complete swings",
+  ratio,
+  (a, b) => a > 0 && b >= 1 && Number.isInteger(b),
+);
+reduce(
+  "friction",
+  ["Block mass (g)", "Added mass (g)"],
+  "Normal force on a level surface = total mass in kg × 9.81",
+  (a, b) => (a + b) * 0.00981,
+  (a, b) => a > 0 && b >= 0,
+  "x",
+);
+reduce(
+  "power",
+  ["Load (N)", "Lift height (m)"],
+  "Power = load × height ÷ time",
+  (a, b, x) => (a * b) / x,
+  (a, b, x) => a > 0 && b > 0 && x > 0,
+);
+reduce(
+  "buoyancy",
+  ["Weight in air (N)", "Apparent weight (N)"],
+  "Upthrust = weight in air − apparent weight",
+  (a, b) => a - b,
+  (a, b) => a >= b && b >= 0,
+);
+reduce(
+  "ohm",
+  ["Shunt voltage (mV)", "Shunt resistance (Ω)"],
+  "For a trainer with a calibrated shunt, current in mA = millivolts ÷ ohms",
+  ratio,
+  (a, b) => b > 0,
+);
+reduce(
+  "wire",
+  ["Lead resistance (Ω)", "Resistance including leads (Ω)"],
+  "Corrected resistance = total − leads",
+  difference,
+  increasing,
+);
+reduce(
+  "dynamics",
+  ["Velocity change (m/s)", "Elapsed time (s)"],
+  "Mean acceleration = change in velocity ÷ time",
+  ratio,
+  (a, b) => b > 0,
+);
+reduce(
+  "heat climate dissolve expansionwater",
+  ["Initial reading", "Final reading"],
+  "Change = final − initial, using the displayed output unit",
+  difference,
+);
+reduce(
+  "osmosis",
+  ["Initial mass (g)", "Final mass (g)"],
+  "Mass change (%) = 100 × (final − initial) ÷ initial",
+  (a, b) => (100 * (b - a)) / a,
+  (a, b) => a > 0 && b >= 0,
+);
+reduce(
+  "circulation",
+  ["Collected volume (mL)", "Collection time (s)"],
+  "Flow per minute = 60 × volume ÷ seconds",
+  (a, b) => (60 * a) / b,
+  positiveDivisor,
+);
+reduce(
+  "transpiration",
+  ["Mass loss after blank correction (g)", "Elapsed time (hours)"],
+  "Hourly loss = corrected mass loss ÷ hours",
+  ratio,
+  (a, b) => b > 0,
+);
+reduce(
+  "germination mitosis cells starch chlorophyll co2plant rust transect selection traits dormancy pedigree taxis",
+  ["Positive count", "Total inspected"],
+  "Percentage = 100 × positive count ÷ total",
+  (a, b) => (100 * a) / b,
+  (a, b) =>
+    Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b > 0 && a <= b,
+);
+reduce(
+  "gasesplant quadrat",
+  ["Count", "Sampled area in the displayed area unit"],
+  "Density = count ÷ area",
+  ratio,
+  (a, b) => positiveDivisor(a, b) && Number.isInteger(a),
+);
+reduce(
+  "scale",
+  ["Eyepiece power", "Objective power"],
+  "Magnification = eyepiece × objective",
+  (a, b) => a * b,
+  (a, b) => a > 0 && b > 0,
+  "x",
+);
+reduce(
+  "titration redox",
+  ["Initial burette (mL)", "Final burette (mL)"],
+  "Titre = final reading − initial reading",
+  difference,
+  increasing,
+);
+reduce(
+  "saltwater precipitate filter decompose volume",
+  ["Empty container or paper (g)", "Combined mass (g)"],
+  "Sample mass = combined mass − tare",
+  difference,
+  increasing,
+);
+reduce(
+  "moisture membrane",
+  ["Starting mass (g)", "Final mass (g)"],
+  "Mass change = final − starting",
+  difference,
+  (a, b) => a > 0 && b >= 0,
+);
+reduce(
+  "electrolysis",
+  ["Current (A)", "Duration (s)"],
+  "Charge = current × time",
+  (a, b) => a * b,
+  (a, b) => a >= 0 && b > 0,
+  "x",
+);
+reduce(
+  "solubility",
+  ["Dissolved mass at saturation (g)", "Water mass (g)"],
+  "Solubility = 100 × dissolved mass ÷ water mass",
+  (a, b) => (100 * a) / b,
+  positiveDivisor,
+);
+reduce(
+  "enthalpy",
+  ["Solution mass (g)", "Temperature rise (°C)"],
+  "Heat transferred in kJ ≈ mass × 4.18 × rise ÷ 1000",
+  (a, b) => (a * 4.18 * b) / 1000,
+  (a, b) => a > 0,
+);
+reduce(
+  "half",
+  ["Gross counts per minute", "Background counts per minute"],
+  "Net rate = gross − background",
+  (a, b) => a - b,
+  (a, b) => a >= 0 && b >= 0,
+);
 
 // Group by the activity actually described, independent of subject and grade.
-const practicalIds = new Set(`
+const practicalIds = new Set(
+  `
 density length volume circuit magnet poles saltwater filter chromatography plantph
 massweight sieve magsep settle direction materials area cells scale osmosis diffusion phase
 change conversion solid waterpressure solar slide leaf pollination metals hardness mirror
@@ -1665,12 +1838,26 @@ pulley power charge electroscope ohm wire network climate crystal twosupports
 machine resistorcode capillary quadrat growth homeostasis
 transect snell depth joint turgor response sense ear tension float buoyancy pendulum lens
 relative distantlens habitat
-`.trim().split(/\s+/))
-const representationIds = new Set(`
+`
+    .trim()
+    .split(/\s+/),
+);
+const representationIds = new Set(
+  `
 components series kidney reproduction particles digestion primarycell electron foodweb seedwind virtualmirror
 bondmodel ionic isotopes decay organic traits selection meiosis cross blood bones
 voltaic polychain dimensions gravitymodel wiring
-`.trim().split(/\s+/))
-for(const e of experiments){
-  e.format=e.subject==='Computation'?'Computation':practicalIds.has(e.id)?'Hands-on':representationIds.has(e.id)?'Model activity':'Records & analysis'
+`
+    .trim()
+    .split(/\s+/),
+);
+for (const e of experiments) {
+  e.format =
+    e.subject === "Computation"
+      ? "Computation"
+      : practicalIds.has(e.id)
+        ? "Hands-on"
+        : representationIds.has(e.id)
+          ? "Model activity"
+          : "Records & analysis";
 }

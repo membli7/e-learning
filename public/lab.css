@@ -216,13 +216,54 @@
   padding: 8px 12px;
   min-height: 36px;
 }
-#designIndex{padding-top:0!important}
-#designIndex .design{padding:10px 15px;background:white;border:1px solid #e5ebf4;margin:7px 0;border-radius:12px}
-.design div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding:16px 0 5px}
-.design button.link{text-align:left;justify-content:flex-start;color:#315f90;font-size:13px}
-#pairBox {padding:12px;background:#f0f7fc;border-radius:12px}
-#pairBox .togglePair{display:flex;align-items:center;margin:0;cursor:pointer}
-#pairBox input[type=checkbox]{width:18px;flex-shrink:0;accent-color:#147a79}
-#pairValues{margin:12px 0}
-#pairHint,.rawLine{display:block;margin-top:6px;font-size:13px;color:#30577b}
-#lab input:read-only:not([type=checkbox]){background:#f1f5f9}
+#designIndex {
+  padding-top: 0 !important;
+}
+#designIndex .design {
+  padding: 10px 15px;
+  background: white;
+  border: 1px solid #e5ebf4;
+  margin: 7px 0;
+  border-radius: 12px;
+}
+.design div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  padding: 16px 0 5px;
+}
+.design button.link {
+  text-align: left;
+  justify-content: flex-start;
+  color: #315f90;
+  font-size: 13px;
+}
+#pairBox {
+  padding: 12px;
+  background: #f0f7fc;
+  border-radius: 12px;
+}
+#pairBox .togglePair {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  cursor: pointer;
+}
+#pairBox input[type="checkbox"] {
+  width: 18px;
+  flex-shrink: 0;
+  accent-color: #147a79;
+}
+#pairValues {
+  margin: 12px 0;
+}
+#pairHint,
+.rawLine {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #30577b;
+}
+#lab input:read-only:not([type="checkbox"]) {
+  background: #f1f5f9;
+}

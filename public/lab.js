@@ -31,13 +31,23 @@ const source = (r, i, pages) =>
     : `<a href="https://drive.google.com/file/d/${designs[r]}/preview" target="_blank" rel="noopener">${level(r)} ${{ P: "Physics", B: "Biology", C: "Chemistry", G: "General Science", I: "Integrated Science" }[r.slice(-1)]} · reader p. ${pages[i].split(":")[1]}${r.startsWith("12") ? " (check draft status)" : ""} ↗</a>`;
 const control = (id, values) =>
   `<select id="${id}" aria-label="${id === "mode" ? "Data source" : values[0]}">${values.map((v) => "<option>" + safe(v) + "</option>").join("")}</select>`;
-function indexByDesign(){
- const subject={B:'Biology',C:'Chemistry',P:'Physics',I:'Integrated Science',G:'General Science'}
- return Object.keys(designs).map(ref=>{
- const page=e=>Number(e.pages[e.refs.indexOf(ref)].split(':')[1])
- const items=experiments.filter(e=>e.refs.includes(ref)).sort((a,b)=>page(a)-page(b))
- return `<details class="design"><summary>${level(ref)} · ${subject[ref.at(-1)]} (${items.length})</summary><div>${items.map(e=>`<button class="link" data-design-id="${e.id}">p. ${page(e)} · ${safe(e.title)}</button>`).join('')}</div></details>`
- }).join('')
+function indexByDesign() {
+  const subject = {
+    B: "Biology",
+    C: "Chemistry",
+    P: "Physics",
+    I: "Integrated Science",
+    G: "General Science",
+  };
+  return Object.keys(designs)
+    .map((ref) => {
+      const page = (e) => Number(e.pages[e.refs.indexOf(ref)].split(":")[1]);
+      const items = experiments
+        .filter((e) => e.refs.includes(ref))
+        .sort((a, b) => page(a) - page(b));
+      return `<details class="design"><summary>${level(ref)} · ${subject[ref.at(-1)]} (${items.length})</summary><div>${items.map((e) => `<button class="link" data-design-id="${e.id}">p. ${page(e)} · ${safe(e.title)}</button>`).join("")}</div></details>`;
+    })
+    .join("");
 }
 export function labHome() {
   return `<section id="lab"><div class="row"><h1>Hypothesis Lab</h1><span class="labcount">${experiments.length} investigations</span></div>
@@ -71,15 +81,20 @@ export function statistics(rows) {
       };
     });
 }
-export function fit(points){
- if(points.length<2)return null
- const x=points.reduce((s,p)=>s+p.x,0)/points.length,y=points.reduce((s,p)=>s+p.y,0)/points.length
- const xx=points.reduce((s,p)=>s+(p.x-x)**2,0)
- const yy=points.reduce((s,p)=>s+(p.y-y)**2,0)
- const xy=points.reduce((s,p)=>s+(p.x-x)*(p.y-y),0)
- const slope=xy/xx
- if(!Number.isFinite(slope))return null
- return {slope,intercept:y-slope*x,r2:yy>0?Math.min(1,xy**2/(xx*yy)):null}
+export function fit(points) {
+  if (points.length < 2) return null;
+  const x = points.reduce((s, p) => s + p.x, 0) / points.length,
+    y = points.reduce((s, p) => s + p.y, 0) / points.length;
+  const xx = points.reduce((s, p) => s + (p.x - x) ** 2, 0);
+  const yy = points.reduce((s, p) => s + (p.y - y) ** 2, 0);
+  const xy = points.reduce((s, p) => s + (p.x - x) * (p.y - y), 0);
+  const slope = xy / xx;
+  if (!Number.isFinite(slope)) return null;
+  return {
+    slope,
+    intercept: y - slope * x,
+    r2: yy > 0 ? Math.min(1, xy ** 2 / (xx * yy)) : null,
+  };
 }
 function plot(rows, e) {
   const pts = statistics(rows);
@@ -104,10 +119,12 @@ function plot(rows, e) {
  <text x="290" y="230" text-anchor="middle">${safe(e.x)}</text>
  ${e.category ? "" : `<polyline fill="none" stroke="#327eae" stroke-width="2" points="${coords.join(" ")}"/>`}
  ${coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#f77538"/>`).join("")}</svg>`;
-  const line=chart&&fit(pts)
+  const line = chart && fit(pts);
   return (
     chart +
-    (line?`<details><summary>Check a straight-line fit</summary><p>Slope ${fmt(line.slope)} · Intercept ${fmt(line.intercept)} · R² ${line.r2===null?'undefined':fmt(line.r2)}</p><small>Least squares using the mean at each setting. Check the shape first. Two distinct points alone cannot establish a linear relationship.</small></details>`:'') +
+    (line
+      ? `<details><summary>Check a straight-line fit</summary><p>Slope ${fmt(line.slope)} · Intercept ${fmt(line.intercept)} · R² ${line.r2 === null ? "undefined" : fmt(line.r2)}</p><small>Least squares using the mean at each setting. Check the shape first. Two distinct points alone cannot establish a linear relationship.</small></details>`
+      : "") +
     `<div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>Repeats</th><th>Mean · ${safe(e.y)}</th><th>Sample SD</th></tr></thead><tbody>${pts.map((p) => `<tr><td>${fmt(p.x)}</td><td>${p.n}</td><td>${fmt(p.y)}</td><td>${p.sd === null ? "—" : fmt(p.sd)}</td></tr>`).join("")}</tbody></table></div>`
   );
 }
@@ -131,8 +148,22 @@ function download(e, data) {
     ["Hypothesis", data.hypothesis],
     ["Controls", data.controls],
     ["Conclusion", data.conclusion],
-    ["Method", "Series", e.x, e.y, "Observation",...(reductions[e.id]?.labels||[])],
-    ...data.rows.map((r) => [r.mode, r.series || "", r.x, r.y, r.note,...(reductions[e.id]?r.raw||["",""]:[])]),
+    [
+      "Method",
+      "Series",
+      e.x,
+      e.y,
+      "Observation",
+      ...(reductions[e.id]?.labels || []),
+    ],
+    ...data.rows.map((r) => [
+      r.mode,
+      r.series || "",
+      r.x,
+      r.y,
+      r.note,
+      ...(reductions[e.id] ? r.raw || ["", ""] : []),
+    ]),
   ]);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -162,7 +193,8 @@ export function mountLab(api, toast) {
         (subject === subjects[0] || e.subject === subject) &&
         (grade === grades[0] || e.refs.some((r) => level(r) === grade)) &&
         (method === "All methods" ||
-          method === e.format || (method === "Raw readings" && reductions[e.id]) ||
+          method === e.format ||
+          (method === "Raw readings" && reductions[e.id]) ||
           (method === "Practice dataset" && e.example) ||
           (method === "Simulation" && e.run && e.subject !== "Computation") ||
           (method === "Computation" && e.subject === "Computation")) &&
@@ -177,7 +209,7 @@ export function mountLab(api, toast) {
     $(".labgrid").innerHTML = visible
       .map(
         (e) =>
-          `<button data-open="${e.id}" class="labcard ${e.subject}"><small>${e.subject} · ${[...new Set(e.refs.map(level))].join(", ")}</small><strong>${safe(e.title)}</strong><span>${safe(e.x)} → ${safe(e.y)}</span><b>${safe(e.format)}${e.run && e.subject!=="Computation"?" + simulation":""} ↗</b></button>`,
+          `<button data-open="${e.id}" class="labcard ${e.subject}"><small>${e.subject} · ${[...new Set(e.refs.map(level))].join(", ")}</small><strong>${safe(e.title)}</strong><span>${safe(e.x)} → ${safe(e.y)}</span><b>${safe(e.format)}${e.run && e.subject !== "Computation" ? " + simulation" : ""} ↗</b></button>`,
       )
       .join("");
   }
@@ -207,7 +239,7 @@ export function mountLab(api, toast) {
       conclusion: "",
       rows: [],
     };
-    const reduction=reductions[e.id]
+    const reduction = reductions[e.id];
     const compute = e.subject === "Computation";
     const methods = compute ? [modes[2]] : modes.slice(0, e.run ? 2 : 1);
     root.innerHTML = `<button class="link" id="catalog">← All experiments</button><h1>${safe(e.title)}</h1>
@@ -218,10 +250,14 @@ export function mountLab(api, toast) {
  <label>Controls and equipment<textarea id="controls" maxlength="2000" placeholder="What stays the same? How will you measure?"></textarea></label></div>
  <div class="panel"><div class="eyebrow">02 · Experiment</div>
  <label>Data source${control("mode", methods)}</label><p id="model"></p>
- ${reduction?`<div id="pairBox"><label class="togglePair"><input type="checkbox" id="pair"> Calculate ${safe(e[reduction.axis])} from raw readings</label>
+ ${
+   reduction
+     ? `<div id="pairBox"><label class="togglePair"><input type="checkbox" id="pair"> Calculate ${safe(e[reduction.axis])} from raw readings</label>
  <div id="pairValues" hidden><small>${safe(reduction.rule)}</small>
- ${reduction.labels.map((label,i)=>'<label>'+safe(label)+'<input type="number" step="any" required id="raw'+i+'"></label>').join('')}
- <output id="pairHint" role="status"></output></div></div>`:""}
+ ${reduction.labels.map((label, i) => "<label>" + safe(label) + '<input type="number" step="any" required id="raw' + i + '"></label>').join("")}
+ <output id="pairHint" role="status"></output></div></div>`
+     : ""
+ }
  <div class="inputs"><label>${safe(e.x)}<input type="number" step="any" id="x" required></label>
  <label id="manual">${safe(e.y)}<input type="number" step="any" id="y" required></label></div>
  <div id="watch"><output id="seconds">0.00 s</output> <button class="outline" id="timeTrial">Start timer</button> <button class="link" id="resetTimer">Reset</button></div>
@@ -324,42 +360,48 @@ export function mountLab(api, toast) {
       tick();
     };
     $("#resetTimer").onclick = reset;
-    function paired(){
-      return reduction && $("#pair").checked && $("#mode").value===modes[0]
+    function paired() {
+      return reduction && $("#pair").checked && $("#mode").value === modes[0];
     }
-    function recalculate(){
-      if(!paired())return
-      const a=$("#raw0").valueAsNumber,b=$("#raw1").valueAsNumber
-      const x=$("#x").valueAsNumber
-      const valid=Number.isFinite(a)&&Number.isFinite(b)&&reduction.valid(a,b,x)
-      const result=valid?reduction.calculate(a,b,x):NaN
-      const ok=Number.isFinite(result)&&Math.abs(result)<=1e15
-      $("#"+reduction.axis).value=ok?String(result):""
-      $("#pairHint").textContent=ok?e[reduction.axis]+" = "+fmt(result):"Enter a valid pair and any required setting."
-      return ok
+    function recalculate() {
+      if (!paired()) return;
+      const a = $("#raw0").valueAsNumber,
+        b = $("#raw1").valueAsNumber;
+      const x = $("#x").valueAsNumber;
+      const valid =
+        Number.isFinite(a) && Number.isFinite(b) && reduction.valid(a, b, x);
+      const result = valid ? reduction.calculate(a, b, x) : NaN;
+      const ok = Number.isFinite(result) && Math.abs(result) <= 1e15;
+      $("#" + reduction.axis).value = ok ? String(result) : "";
+      $("#pairHint").textContent = ok
+        ? e[reduction.axis] + " = " + fmt(result)
+        : "Enter a valid pair and any required setting.";
+      return ok;
     }
-    function toggleRaw(){
-      const input=$("#"+reduction.axis)
-      input.readOnly=paired()
-      input.value=""
-      $("#pairValues").hidden=!paired()
-      recalculate()
+    function toggleRaw() {
+      const input = $("#" + reduction.axis);
+      input.readOnly = paired();
+      input.value = "";
+      $("#pairValues").hidden = !paired();
+      recalculate();
     }
-    if(reduction){
-      $("#pair").onchange=toggleRaw
-      for(const id of ["#raw0","#raw1","#x"])$(id).oninput=recalculate
+    if (reduction) {
+      $("#pair").onchange = toggleRaw;
+      for (const id of ["#raw0", "#raw1", "#x"]) $(id).oninput = recalculate;
     }
     function mode() {
       const manual = $("#mode").value === modes[0];
-      if(reduction){
-        $("#pairBox").hidden=!manual
-        toggleRaw()
+      if (reduction) {
+        $("#pairBox").hidden = !manual;
+        toggleRaw();
       }
       $("#manual").hidden = !manual;
       $("#watch").hidden = !manual;
       reset();
       $("#model").textContent = manual
-        ? (e.format==="Records & analysis"?"Use recorded evidence from class. Practice data below, where available, are fictional.":"Enter observed values. Repeat a setting to estimate variability.")
+        ? e.format === "Records & analysis"
+          ? "Use recorded evidence from class. Practice data below, where available, are fictional."
+          : "Enter observed values. Repeat a setting to estimate variability."
         : (compute ? "Run the algorithm on this device. " : e.model + " ") +
           "Input range " +
           e.min +
@@ -384,11 +426,22 @@ export function mountLab(api, toast) {
     mode();
     function display() {
       $("#readings").innerHTML = data.rows.length
-        ? methods.flatMap(m=>[...new Set(data.rows.filter(r=>r.mode===m).map(r=>r.series||""))].map(series=>({m,series})))
-            .map(({m,series}) => {
-              const rows = data.rows.filter((r) => r.mode === m && (r.series||"")===series);
+        ? methods
+            .flatMap((m) =>
+              [
+                ...new Set(
+                  data.rows
+                    .filter((r) => r.mode === m)
+                    .map((r) => r.series || ""),
+                ),
+              ].map((series) => ({ m, series })),
+            )
+            .map(({ m, series }) => {
+              const rows = data.rows.filter(
+                (r) => r.mode === m && (r.series || "") === series,
+              );
               if (!rows.length) return "";
-              return `<h3>${m}${series?" · "+safe(series):""} · ${rows.length} ${rows.length === 1 ? "trial" : "trials"}</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}${r.raw&&reduction?'<small class="rawLine">'+reduction.labels.map((l,i)=>safe(l)+' = '+safe(r.raw[i])).join(' · ')+'</small>':''}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join("")}</tbody></table></div>${plot(rows, e)}`;
+              return `<h3>${m}${series ? " · " + safe(series) : ""} · ${rows.length} ${rows.length === 1 ? "trial" : "trials"}</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}${r.raw && reduction ? '<small class="rawLine">' + reduction.labels.map((l, i) => safe(l) + " = " + safe(r.raw[i])).join(" · ") + "</small>" : ""}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join("")}</tbody></table></div>${plot(rows, e)}`;
             })
             .join("")
         : "<p>Record your first trial. Compare at least two settings and repeat each one.</p>";
@@ -410,7 +463,8 @@ export function mountLab(api, toast) {
       if (data.rows.length >= 100)
         return toast("Notebook limit reached. Export your observations.");
       const mode = $("#mode").value;
-      if(paired()&&!recalculate())return toast("Check your raw readings and setting.");
+      if (paired() && !recalculate())
+        return toast("Check your raw readings and setting.");
       if (
         !$("#x").reportValidity() ||
         (mode === modes[0] && !$("#y").reportValidity())
@@ -420,9 +474,22 @@ export function mountLab(api, toast) {
         y = mode === modes[0] ? $("#y").valueAsNumber : e.run(x);
       if (!Number.isFinite(y) || Math.abs(y) > 1e15)
         return toast("Check your reading.");
-      const raw=paired()?[$("#raw0").valueAsNumber,$("#raw1").valueAsNumber]:undefined
-      data.rows.push({ mode, x, y, raw, series:$("#series").value.trim(), note: $("#note").value });
-      if(raw){$("#raw0").value="";$("#raw1").value="";recalculate()}
+      const raw = paired()
+        ? [$("#raw0").valueAsNumber, $("#raw1").valueAsNumber]
+        : undefined;
+      data.rows.push({
+        mode,
+        x,
+        y,
+        raw,
+        series: $("#series").value.trim(),
+        note: $("#note").value,
+      });
+      if (raw) {
+        $("#raw0").value = "";
+        $("#raw1").value = "";
+        recalculate();
+      }
       $("#latest").textContent = e.y + " = " + fmt(y);
       $("#instrument").innerHTML =
         mode === "Simulation" ? apparatus(e.id, x, y) : "";
