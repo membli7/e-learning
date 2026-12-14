@@ -166,6 +166,7 @@ function api(p, b, req, res) {
             [r.x, r.y].every(
               (v) => Number.isFinite(v) && Math.abs(v) <= 1e15,
             ) &&
+            (r.raw===undefined || (r.mode==="Measured" && Array.isArray(r.raw) && r.raw.length===2 && r.raw.every(Number.isFinite))) &&
             typeof r.note === "string" &&
             r.note.length <= 240 && (r.series===undefined || (typeof r.series==="string" && r.series.length<=50)) &&
             ["Measured", "Simulation", "Computation"].includes(r.mode),

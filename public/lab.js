@@ -1,4 +1,4 @@
-﻿import { experiments, designs, university } from "./experiments.js";
+﻿import { experiments, designs, university, reductions } from "./experiments.js";
 const safe = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
@@ -131,8 +131,8 @@ function download(e, data) {
     ["Hypothesis", data.hypothesis],
     ["Controls", data.controls],
     ["Conclusion", data.conclusion],
-    ["Method", "Series", e.x, e.y, "Observation"],
-    ...data.rows.map((r) => [r.mode, r.series || "", r.x, r.y, r.note]),
+    ["Method", "Series", e.x, e.y, "Observation",...(reductions[e.id]?.labels||[])],
+    ...data.rows.map((r) => [r.mode, r.series || "", r.x, r.y, r.note,...(reductions[e.id]?r.raw||["",""]:[])]),
   ]);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -207,6 +207,7 @@ export function mountLab(api, toast) {
       conclusion: "",
       rows: [],
     };
+    const reduction=reductions[e.id]
     const compute = e.subject === "Computation";
     const methods = compute ? [modes[2]] : modes.slice(0, e.run ? 2 : 1);
     root.innerHTML = `<button class="link" id="catalog">← All experiments</button><h1>${safe(e.title)}</h1>
@@ -217,6 +218,10 @@ export function mountLab(api, toast) {
  <label>Controls and equipment<textarea id="controls" maxlength="2000" placeholder="What stays the same? How will you measure?"></textarea></label></div>
  <div class="panel"><div class="eyebrow">02 · Experiment</div>
  <label>Data source${control("mode", methods)}</label><p id="model"></p>
+ ${reduction?`<div id="pairBox"><label class="togglePair"><input type="checkbox" id="pair"> Calculate ${safe(e[reduction.axis])} from raw readings</label>
+ <div id="pairValues" hidden><small>${safe(reduction.rule)}</small>
+ ${reduction.labels.map((label,i)=>'<label>'+safe(label)+'<input type="number" step="any" required id="raw'+i+'"></label>').join('')}
+ <output id="pairHint" role="status"></output></div></div>`:""}
  <div class="inputs"><label>${safe(e.x)}<input type="number" step="any" id="x" required></label>
  <label id="manual">${safe(e.y)}<input type="number" step="any" id="y" required></label></div>
  <div id="watch"><output id="seconds">0.00 s</output> <button class="outline" id="timeTrial">Start timer</button> <button class="link" id="resetTimer">Reset</button></div>
@@ -319,8 +324,37 @@ export function mountLab(api, toast) {
       tick();
     };
     $("#resetTimer").onclick = reset;
+    function paired(){
+      return reduction && $("#pair").checked && $("#mode").value===modes[0]
+    }
+    function recalculate(){
+      if(!paired())return
+      const a=$("#raw0").valueAsNumber,b=$("#raw1").valueAsNumber
+      const x=$("#x").valueAsNumber
+      const valid=Number.isFinite(a)&&Number.isFinite(b)&&reduction.valid(a,b,x)
+      const result=valid?reduction.calculate(a,b,x):NaN
+      const ok=Number.isFinite(result)&&Math.abs(result)<=1e15
+      $("#"+reduction.axis).value=ok?String(result):""
+      $("#pairHint").textContent=ok?e[reduction.axis]+" = "+fmt(result):"Enter a valid pair and any required setting."
+      return ok
+    }
+    function toggleRaw(){
+      const input=$("#"+reduction.axis)
+      input.readOnly=paired()
+      input.value=""
+      $("#pairValues").hidden=!paired()
+      recalculate()
+    }
+    if(reduction){
+      $("#pair").onchange=toggleRaw
+      for(const id of ["#raw0","#raw1","#x"])$(id).oninput=recalculate
+    }
     function mode() {
       const manual = $("#mode").value === modes[0];
+      if(reduction){
+        $("#pairBox").hidden=!manual
+        toggleRaw()
+      }
       $("#manual").hidden = !manual;
       $("#watch").hidden = !manual;
       reset();
@@ -339,6 +373,7 @@ export function mountLab(api, toast) {
       $("#y").value = "";
       $("#latest").textContent = "";
       $("#instrument").innerHTML = "";
+      recalculate();
       $("#recordLab").textContent = manual
         ? "Record measurement"
         : compute
@@ -353,7 +388,7 @@ export function mountLab(api, toast) {
             .map(({m,series}) => {
               const rows = data.rows.filter((r) => r.mode === m && (r.series||"")===series);
               if (!rows.length) return "";
-              return `<h3>${m}${series?" · "+safe(series):""} · ${rows.length} ${rows.length === 1 ? "trial" : "trials"}</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join("")}</tbody></table></div>${plot(rows, e)}`;
+              return `<h3>${m}${series?" · "+safe(series):""} · ${rows.length} ${rows.length === 1 ? "trial" : "trials"}</h3><div class="tablewrap"><table><thead><tr><th>${safe(e.x)}</th><th>${safe(e.y)}</th><th>Observation</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${fmt(r.x)}</td><td>${fmt(r.y)}</td><td>${safe(r.note)}${r.raw&&reduction?'<small class="rawLine">'+reduction.labels.map((l,i)=>safe(l)+' = '+safe(r.raw[i])).join(' · ')+'</small>':''}</td><td><button data-remove="${data.rows.indexOf(r)}" class="link">Remove</button></td></tr>`).join("")}</tbody></table></div>${plot(rows, e)}`;
             })
             .join("")
         : "<p>Record your first trial. Compare at least two settings and repeat each one.</p>";
@@ -375,6 +410,7 @@ export function mountLab(api, toast) {
       if (data.rows.length >= 100)
         return toast("Notebook limit reached. Export your observations.");
       const mode = $("#mode").value;
+      if(paired()&&!recalculate())return toast("Check your raw readings and setting.");
       if (
         !$("#x").reportValidity() ||
         (mode === modes[0] && !$("#y").reportValidity())
@@ -384,7 +420,9 @@ export function mountLab(api, toast) {
         y = mode === modes[0] ? $("#y").valueAsNumber : e.run(x);
       if (!Number.isFinite(y) || Math.abs(y) > 1e15)
         return toast("Check your reading.");
-      data.rows.push({ mode, x, y, series:$("#series").value.trim(), note: $("#note").value });
+      const raw=paired()?[$("#raw0").valueAsNumber,$("#raw1").valueAsNumber]:undefined
+      data.rows.push({ mode, x, y, raw, series:$("#series").value.trim(), note: $("#note").value });
+      if(raw){$("#raw0").value="";$("#raw1").value="";recalculate()}
       $("#latest").textContent = e.y + " = " + fmt(y);
       $("#instrument").innerHTML =
         mode === "Simulation" ? apparatus(e.id, x, y) : "";

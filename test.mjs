@@ -1,4 +1,4 @@
-﻿import { experiments, designs, university } from "./public/experiments.js";
+﻿import { experiments, designs, university, reductions } from "./public/experiments.js";
 import { statistics, fit } from "./public/lab.js";
 import assert from "node:assert/strict";
 import { courses, names, questions, round } from "./public/course.js";
@@ -73,6 +73,18 @@ try {
       }
     }
   }
+  for (const [id,r] of Object.entries(reductions)){
+    assert(ids.has(id),id)
+    const readings=id==="buoyancy"?[2,1,1]:[1,2,1]
+    assert(r.valid(...readings),id)
+    assert(Number.isFinite(r.calculate(...readings)),id)
+  }
+  assert(!reductions.osmosis.valid(0,1))
+  assert(!reductions.pendulum.valid(1,0))
+  assert(!reductions.titration.valid(2,1))
+  assert.equal(reductions.spring.calculate(12,16),4)
+  assert.equal(reductions.mitosis.calculate(12,60),20)
+  assert.equal(reductions.solubility.calculate(20,50),40)
   for (const key of Object.keys(designs))
     assert(experiments.some((e) => e.refs.includes(key)));
   assert.deepEqual(fit([{x:1,y:5},{x:2,y:7},{x:3,y:9}]),{slope:2,intercept:3,r2:1})
