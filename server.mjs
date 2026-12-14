@@ -414,6 +414,18 @@ http
       );
     }
   })
+  .on("error", (err) => {
+    if (err.code !== "EADDRINUSE") throw err;
+    console.error(
+      `Port ${err.port} is already in use on ${host}. This copy of Lumio did not start.`,
+    );
+    if (demo) {
+      console.error(
+        `If Lumio is already running, open http://${host}:${err.port}/ or stop it with Ctrl+C in its original terminal before restarting.`,
+      );
+    }
+    process.exitCode = 1;
+  })
   .listen(Number(process.env.PORT || 3000), host, () =>
     console.log("Lumio http://" + host + ":" + (process.env.PORT || 3000)),
   );
